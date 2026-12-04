@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { BASELINES, BASELINE_MAP, GROUP_LABELS, VISIBLE_BASELINES, cloneSpec, makeSpec, type BaselineGroup } from '../../core/baseline/registry';
 import type { Background2DMethod, BaselineMethod, BaselineSpec, Gel, Polarity, Project } from '../../core/types';
 import { analyzeLane, type ProcessedGel } from '../../engine/engine';
@@ -17,16 +17,20 @@ export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }
     <aside className="inspector">
       {tool === 'select' && <PrepareSettings gel={gel} />}
       {tool === 'lane' && (
-        <Block title="레인" sub="이미지에서 시료 한 줄 = 레인 하나" big>
+        <Block id="lanes" title="레인" sub="이미지에서 시료 한 줄 = 레인 하나" big>
           <LanesSection gel={gel} project={project} />
         </Block>
       )}
       {(tool === 'band' || tool === 'baseline') && (
         <>
-          <Block title="베이스라인" sub="밴드 밑 바닥선을 정하는 방법">
+          <Block id="baseline" n={1} title="베이스라인" sub="밴드 밑 바닥선(주황 점선)을 정하는 방법">
             <BaselineSection gel={gel} project={project} />
           </Block>
-          <Block title="밴드 · 타깃" sub="기울기, 면적, 표 복사">
+          <Block id="background" n={2} title="배경 제거" sub="이미지 전체의 얼룩·그늘 (선택) · ① 이미지 준비와 같은 설정"
+            help={BG_HELP}>
+            <BackgroundSection gel={gel} />
+          </Block>
+          <Block id="bands" n={3} title="밴드 · 타깃" sub="기울기, 면적, 표 복사">
             <BandsSection gel={gel} data={data} project={project} />
           </Block>
         </>
@@ -35,12 +39,28 @@ export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }
   );
 }
 
-/** 왼쪽 패널의 한 덩어리. 접거나 펼치지 않고 제목만 크게 보여준다 */
-function Block({ title, sub, help, big, children }: { title: string; sub?: string; help?: ReactNode; big?: boolean; children: ReactNode }) {
+/**
+ * 왼쪽 패널의 기능 한 묶음. 테두리 있는 카드로 나눠 "여기까지가 이 기능"이 보이게 한다.
+ * 카드 안을 누르거나 조절하면 그 카드가 강조되고(activeBlock), 위쪽 Spoonbill 안내가 그 기능에 맞춰 바뀐다.
+ */
+/** 마우스·터치로 누르는 중인지 (누르는 동안 생기는 focus는 강조 변경에 쓰지 않기 위해) */
+let pointerIsDown = false;
+if (typeof window !== 'undefined') {
+  window.addEventListener('pointerdown', () => { pointerIsDown = true; }, true);
+  window.addEventListener('pointerup', () => { setTimeout(() => { pointerIsDown = false; }); }, true);
+  window.addEventListener('pointercancel', () => { pointerIsDown = false; }, true);
+}
+
+function Block({ id, n, title, sub, help, big, children }: { id: string; n?: number; title: string; sub?: string; help?: ReactNode; big?: boolean; children: ReactNode }) {
+  const active = useApp((s) => s.ui.activeBlock === id);
+  const activate = () => { if (useApp.getState().ui.activeBlock !== id) useApp.getState().setUi({ activeBlock: id }); };
+  // 강조는 클릭이 끝난 뒤(click)에 바꾼다. 누르는 순간(pointerdown·focus) 바꾸면 위쪽 안내 말풍선 높이가 달라져
+  // 화면이 밀리고, 누르던 버튼에서 손을 뗄 때 다른 곳이 되어 클릭이 사라진다. 키보드(Tab) 이동만 focus로 처리한다.
   return (
-    <section className={`block ${big ? 'big' : ''}`}>
+    <section className={`block ${big ? 'big' : ''} ${active ? 'active' : ''}`} onClickCapture={activate}
+      onFocusCapture={() => { if (!pointerIsDown) activate(); }} aria-label={title}>
       <header className="block-head">
-        <h3>{title}{help && <Help>{help}</Help>}</h3>
+        <h3>{n != null && <span className="block-num">{n}</span>}{title}{help && <Help>{help}</Help>}</h3>
         {sub && <p>{sub}</p>}
       </header>
       <div className="block-body">{children}</div>
@@ -68,7 +88,7 @@ function PrepareSettings({ gel }: { gel: Gel }) {
   const d = gel.display;
   return (
     <>
-      <Block title="밴드 색" sub="이미지에서 밴드가 어떻게 보이나요?"
+      <Block id="polarity" n={1} title="밴드 색" sub="이미지에서 밴드가 어떻게 보이나요?"
         help="측정에서 어느 쪽을 신호로 볼지 정합니다. 화면의 이미지는 바뀌지 않고, 아래 그래프와 측정값에 반영됩니다. 이미지에서 밴드가 어두우면 '어두운 밴드'를 고르세요.">
         <div className="choice-list" role="radiogroup" aria-label="밴드 색">
           {POLARITY_CHOICES.map((c) => (
@@ -81,7 +101,7 @@ function PrepareSettings({ gel }: { gel: Gel }) {
         </div>
       </Block>
 
-      <Block title="이미지 보정" sub="오른쪽 &quot;보정 후&quot; 이미지에 바로 반영됩니다">
+      <Block id="correction" n={2} title="이미지 보정" sub="오른쪽 &quot;보정 후&quot; 이미지에 바로 반영됩니다">
         {gel.isRGB && (
           <div className="field">
             <div className="label"><span>컬러 → 흑백<Help>컬러 이미지를 흑백으로 바꾸는 방법입니다. 이미지가 이미 흑백(색 없음)이면 무엇을 골라도 결과가 같습니다.</Help></span></div>
@@ -102,13 +122,14 @@ function PrepareSettings({ gel }: { gel: Gel }) {
           onChange={(v) => up((g) => { g.display.smooth = v; }, 'smooth')} />
       </Block>
 
-      <Block title="배경 제거" sub="이미지 전체의 얼룩·그늘 (선택)"
-        help="이미지 전체의 얼룩·그늘을 지웁니다. 보통은 꺼 두고 ③ 단계의 베이스라인만 써도 충분합니다. 롤링볼·파라볼로이드는 배경을 0으로 맞추고, 상수 빼기는 배경 값 하나를 빼며, 얼룩만 고르게는 전체 밝기를 유지한 채 얼룩만 고릅니다. 강도로 얼마나 뺄지 조절할 수 있습니다.">
+      <Block id="background" n={3} title="배경 제거" sub="이미지 전체의 얼룩·그늘 (선택)" help={BG_HELP}>
         <BackgroundSection gel={gel} />
       </Block>
     </>
   );
 }
+
+const BG_HELP = '이미지 전체의 얼룩·그늘을 지웁니다. 보통은 꺼 두고 ③ 밴드 단계의 베이스라인만 써도 충분합니다. 롤링볼·파라볼로이드는 배경을 0으로 맞추고, 상수 빼기는 배경 값 하나를 빼며, 얼룩만 고르게는 전체 밝기를 유지한 채 얼룩만 고릅니다. 강도로 얼마나 뺄지 조절할 수 있습니다. ① 이미지 준비와 ③ 밴드 단계에서 같은 설정을 바꿉니다.';
 
 const BG_METHODS: { value: Background2DMethod; label: string; sub: string }[] = [
   { value: 'none', label: '사용 안 함', sub: '배경을 건드리지 않습니다.' },
@@ -268,10 +289,9 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
   const toast = useApp((s) => s.toast);
   const ui = useApp((s) => s.ui);
   const lane = gel.lanes.find((l) => l.id === ui.selectedLaneId) ?? null;
-  const [scope, setScope] = useState<'gel' | 'lane'>(lane?.baseline ? 'lane' : 'gel');
-  useEffect(() => { setScope(lane?.baseline ? 'lane' : 'gel'); }, [lane?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const spec: BaselineSpec = scope === 'lane' && lane ? lane.baseline ?? gel.baseline : gel.baseline;
+  // 베이스라인은 이 겔(이미지) 전체에 적용한다. 예전 프로젝트에 남은 레인별 설정은 바꾸는 순간 겔 설정으로 합친다
+  const spec: BaselineSpec = gel.baseline;
   const def = BASELINE_MAP[spec.method];
   const overrides = gel.lanes.filter((l) => l.baseline).length;
   // % 레인 길이를 px로 바꿔 보여주기 위한 기준 길이
@@ -279,12 +299,8 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
 
   const setSpec = (fn: (s: BaselineSpec) => BaselineSpec, key?: string) => {
     up((g) => {
-      if (scope === 'lane' && lane) {
-        const l = g.lanes.find((x) => x.id === lane.id);
-        if (l) l.baseline = fn(cloneSpec(l.baseline ?? g.baseline));
-      } else {
-        g.baseline = fn(cloneSpec(g.baseline));
-      }
+      g.baseline = fn(cloneSpec(g.baseline));
+      for (const l of g.lanes) l.baseline = null;
     }, key);
   };
 
@@ -293,7 +309,13 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
   return (
     <>
       <div className="field">
-        <div className="label"><span>방법<Help>아래 그래프(레인 프로파일)에서 밴드 밑의 <b>바닥선</b>(주황 점선)을 정합니다. 바닥선 위 넓이가 밴드 값이 됩니다. ② 배경 제거는 이미지 전체를, 베이스라인은 레인마다 처리합니다.{spec.method === 'manual' && ' 수동: 그래프에서 각 밴드 양 끝의 동그라미를 끌어 시작·끝 위치와 바닥 높이를 정하고, 오른쪽 클릭하면 그 점은 자동(골짜기)으로 돌아갑니다.'}</Help></span></div>
+        <div className="label"><span>방법<Help>
+          <p style={{ margin: '0 0 6px' }}><b>{def.label}</b>: {def.summary}</p>
+          <p style={{ margin: '0 0 6px' }}><b>이럴 때:</b> {def.when}</p>
+          {def.caution && <p style={{ margin: '0 0 6px' }}><b>주의:</b> {def.caution}</p>}
+          {spec.method === 'manual' && <p style={{ margin: '0 0 6px' }}>그래프에서 각 밴드 양 끝의 동그라미를 끌어 시작·끝 위치와 바닥 높이를 정하고, 오른쪽 클릭하면 그 점은 자동(골짜기)으로 돌아갑니다.</p>}
+          <p style={{ margin: 0, color: 'var(--text-3)' }}>바닥선(주황 점선) 위의 넓이가 밴드 값이 됩니다. 이 이미지의 모든 레인에 같은 방법을 씁니다.</p>
+        </Help></span></div>
         <select value={spec.method} onChange={(e) => {
           const m = e.target.value as BaselineMethod;
           setSpec((s) => makeSpec(m, s));
@@ -304,11 +326,6 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
             </optgroup>
           ))}
         </select>
-      </div>
-      <div className="method-card">
-        <div>{def.summary}</div>
-        <div className="when"><b>이럴 때:</b> {def.when}</div>
-        {def.caution && <div className="caution"><b>주의:</b> {def.caution}</div>}
       </div>
 
       {def.params.map((pd) => {
@@ -334,31 +351,28 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
         );
       })}
 
-      <div className="field" style={{ marginTop: 10 }}>
-        <div className="label"><span>적용할 곳</span></div>
-        <Seg value={scope} onChange={(v) => {
-          setScope(v);
-          if (v === 'lane' && lane && !lane.baseline) up((g) => { const l = g.lanes.find((x) => x.id === lane.id); if (l) l.baseline = cloneSpec(g.baseline); });
-        }} options={[
-          { value: 'gel', label: '이 겔 전체' },
-          { value: 'lane', label: lane ? `선택한 레인만 (${gel.lanes.indexOf(lane) + 1})` : '선택한 레인만' },
-        ]} />
-        {scope === 'gel' && overrides > 0 && (
-          <div className="hint">레인 {overrides}개는 따로 설정되어 있습니다. <a href="#" onClick={(e) => { e.preventDefault(); up((g) => { for (const l of g.lanes) l.baseline = null; }); }}>모두 겔 설정으로</a></div>
-        )}
-      </div>
-      <div className="btn-row">
-        <button className="btn sm" onClick={() => {
-          const s = cloneSpec(spec);
-          update((d) => { for (const g of d.gels) { g.baseline = cloneSpec(s); for (const l of g.lanes) l.baseline = null; } });
-          toast({ kind: 'success', text: `모든 겔에 "${def.label}"을(를) 적용했습니다.`, action: { label: '되돌리기', run: () => useApp.getState().undo() } });
-        }}>모든 겔에 같은 설정</button>
-      </div>
-      <div className="field" style={{ marginTop: 10 }}>
-        <div className="label"><span>바닥선이 그래프보다 높은 곳</span></div>
+      {overrides > 0 && (
+        <div className="hint">예전에 레인 {overrides}개를 따로 설정해 두었습니다. 위 설정을 바꾸면 모든 레인이 이 설정으로 합쳐집니다. <a href="#" onClick={(e) => { e.preventDefault(); up((g) => { for (const l of g.lanes) l.baseline = null; }); }}>지금 합치기</a></div>
+      )}
+      <div className="field" style={{ marginTop: 6 }}>
+        <div className="label"><span>바닥선이 그래프보다 높은 곳<Help>
+          <p style={{ margin: '0 0 6px' }}>바닥선(주황 점선)이 프로파일(검은 선)보다 <b>위에</b> 올라간 구간은 "신호 − 바닥선"이 음수가 됩니다. 보통 잡음이나, 바닥선이 밴드 사이 골짜기를 너무 높게 잡았을 때 생깁니다.</p>
+          <p style={{ margin: '0 0 6px' }}><b>0으로 계산 (권장)</b>: 그 구간을 0으로 보고 면적에 더하지 않습니다.</p>
+          <p style={{ margin: '0 0 6px' }}><b>빼서 계산</b>: 음수를 그대로 더해 면적이 그만큼 줄어듭니다. 잡음이 위아래로 고르게 섞인 경우 평균적으로 더 정확할 수 있습니다.</p>
+          <p style={{ margin: 0 }}>이런 구간이 넓게 보이면 이 설정보다 먼저 베이스라인 방법이나 반경을 바꿔 보세요.</p>
+        </Help></span></div>
         <Seg value={project.settings.negative} onChange={(v) => update((d) => { d.settings.negative = v; })}
           options={[{ value: 'clip', label: '0으로 계산 (권장)' }, { value: 'allow', label: '빼서 계산' }]} />
       </div>
+      {project.gels.length > 1 && (
+        <div className="btn-row">
+          <button className="btn sm" onClick={() => {
+            const sp = cloneSpec(spec);
+            update((d) => { for (const g of d.gels) { g.baseline = cloneSpec(sp); for (const l of g.lanes) l.baseline = null; } });
+            toast({ kind: 'success', text: `모든 이미지에 "${def.label}"을(를) 적용했습니다.`, action: { label: '되돌리기', run: () => useApp.getState().undo() } });
+          }}>모든 이미지에 같은 베이스라인</button>
+        </div>
+      )}
     </>
   );
 }

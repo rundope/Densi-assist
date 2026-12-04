@@ -213,7 +213,7 @@ kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line-st
 .mini .t span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- inspector ---------- */
-.inspector { grid-area: inspector; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; min-height: 0; }
+.inspector { grid-area: inspector; background: var(--bg); padding: 12px 10px 24px; border-right: 1px solid var(--line); overflow-y: auto; min-height: 0; }
 /* 도구 묶음 이름 (1. 선택 / 2. 레인 / 3. 밴드) */
 .insp-group { padding: 10px 12px 6px; font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--text-3); cursor: pointer; border-top: 1px solid var(--line-strong); background: var(--bg); }
 .insp-group:first-child { border-top: 0; }
@@ -339,7 +339,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 .label-extra input { margin: 0; }
 
 /* ---------- 작업 순서(스텝바) ---------- */
-.stepper { grid-area: steps; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 16px; background: linear-gradient(180deg, #f3f8ff, #eaf3ff); border-bottom: 1px solid #c9dcf7; }
+.stepper { grid-area: steps; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 10px 16px; min-height: 104px; /* 안내 말풍선 길이가 바뀌어도 아래 화면이 덜 밀리게 */ background: linear-gradient(180deg, #f3f8ff, #eaf3ff); border-bottom: 1px solid #c9dcf7; }
 .steps { display: flex; align-items: center; list-style: none; margin: 0; padding: 0; }
 .step-item { display: flex; align-items: center; }
 .step-line { width: 34px; height: 3px; border-radius: 2px; background: #cdd6e4; margin: 0 6px; }
@@ -359,6 +359,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 .step-guide .todo { color: var(--text-2); font-size: 12.5px; }
 .step-guide .todo b { color: var(--accent); margin-right: 4px; }
 .step-guide .grow { flex: 1; }
+.step-guide .guide ~ .grow { flex: 0 0 0; }
 .step-guide .btn.next { height: 36px; padding: 0 18px; font-size: 14px; font-weight: 700; box-shadow: 0 3px 10px rgba(10, 124, 255, .3); }
 
 /* ---------- ① 이미지 준비 화면 ---------- */
@@ -375,11 +376,17 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 @media (max-width: 1100px) { .step-text small { display: none; } .step-line { width: 18px; } }
 
 /* ---------- 왼쪽 패널: 단계별 집중 화면 ---------- */
-.inspector .block { padding: 18px 16px 6px; border-bottom: 1px solid var(--line); }
-.inspector .block:last-child { border-bottom: 0; }
-.block-head { margin-bottom: 12px; }
-.block-head h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-.block-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--text-3); }
+/* 왼쪽 패널의 기능 묶음 = 테두리 있는 카드. 카드 하나가 "조절할 수 있는 한 영역"이다 */
+.inspector .block { background: var(--panel); border: 1.5px solid var(--line-strong); border-radius: 12px; margin-bottom: 14px; overflow: hidden; transition: border-color .15s, box-shadow .15s; }
+.inspector .block:last-child { margin-bottom: 0; }
+.inspector .block.active { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(10, 124, 255, .14); }
+.block-head { padding: 11px 14px 10px; background: var(--panel-2); border-bottom: 1px solid var(--line); }
+.inspector .block.active .block-head { background: var(--accent-weak); }
+.block-head h3 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+.block-head p { margin: 3px 0 0; font-size: 12.5px; color: var(--text-3); }
+.block-num { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--text-2); color: var(--panel); font-size: 12.5px; font-weight: 800; flex: none; }
+.inspector .block.active .block-num { background: var(--accent); color: #fff; }
+.inspector .block-body { padding: 14px 14px 4px; }
 .block-body { display: grid; gap: 4px; padding-bottom: 12px; }
 .block .field > .label { font-size: 14px; font-weight: 600; color: var(--text); }
 .block .field { margin-bottom: 14px; }
@@ -407,7 +414,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 @keyframes busyPulse { 50% { opacity: .35; } }
 
 /* ---------- 안내 마스코트(Spoonbill)와 말풍선 ---------- */
-.guide { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.guide { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 0; }
 .guide .mascot { width: 46px; height: auto; flex: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .08)); }
 .step-guide .btn.next.pulse { animation: nextPulse 1.6s ease-out infinite; }
 @keyframes nextPulse { 0% { box-shadow: 0 0 0 0 rgba(37, 99, 235, .55); } 70% { box-shadow: 0 0 0 12px rgba(37, 99, 235, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); } }
@@ -417,7 +424,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 .slider-row .unit { font-size: 12px; color: var(--text-3); }
 
 /* 스푼빌 말풍선: 노란 형광펜처럼 눈에 띄게. 내용이 바뀌면 한 번 반짝인다 */
-.bubble { position: relative; display: grid; gap: 3px; padding: 8px 14px; border-radius: 12px; background: #fff6c7; border: 2px solid #f2c230; font-size: 13.5px; color: #3d3200; line-height: 1.4; max-width: 680px; box-shadow: 0 2px 8px rgba(242, 194, 48, .35); animation: bubbleIn .9s ease-out; }
+.bubble { position: relative; display: grid; gap: 3px; padding: 8px 14px; border-radius: 12px; background: #fff6c7; border: 2px solid #f2c230; font-size: 13.5px; color: #3d3200; line-height: 1.4; max-width: 860px; box-shadow: 0 2px 8px rgba(242, 194, 48, .35); animation: bubbleIn .9s ease-out; }
 .bubble::before { content: ''; position: absolute; left: -10px; top: 50%; transform: translateY(-50%); border: 9px solid transparent; border-left: 0; border-right-color: #f2c230; }
 .bubble::after { content: ''; position: absolute; left: -6.5px; top: 50%; transform: translateY(-50%); border: 7px solid transparent; border-left: 0; border-right-color: #fff6c7; }
 .bubble-now { font-weight: 600; }
@@ -430,7 +437,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 [data-theme='dark'] .bubble::after { border-right-color: #3a3110; }
 [data-theme='dark'] .bubble-now b { color: #2a2200; }
 
-/* 왼쪽 패널: 단계 제목을 크게 */
+/* 왼쪽 패널: 단계 제목을 크게 (레인 단계는 카드 하나) */
 .block.big .block-head h3 { font-size: 24px; font-weight: 800; }
 .block.big .block-head p { font-size: 13.5px; }
 
@@ -461,3 +468,13 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 .graph-mode button + button { border-left: 1px solid var(--line-strong); }
 .graph-mode button:hover { background: var(--panel-2); }
 .graph-mode button.on { background: var(--accent); color: #fff; }
+
+/* 가운데 위 도구막대: 그리기 모드 표시 + 자동 검출 버튼을 크게 */
+.tool-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tool-mode { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border-radius: 9px; border: 2px solid var(--accent); background: var(--accent-weak); color: var(--accent-text); font-size: 14px; white-space: nowrap; }
+.tool-mode small { font-size: 12px; color: var(--text-2); font-weight: 500; }
+.tool-mode small::before { content: '·'; margin: 0 6px 0 0; color: var(--text-3); }
+.btn.tool-btn { height: 36px; padding: 0 16px; font-size: 14px; font-weight: 700; border-radius: 9px; gap: 7px; }
+.btn.tool-btn.primary { box-shadow: 0 2px 6px rgba(10, 124, 255, .3); }
+.btn.tool-btn.danger { border-color: #f1b5b5; background: var(--panel); }
+.btn.tool-btn.danger:not(:disabled):hover { background: var(--err-weak); }
