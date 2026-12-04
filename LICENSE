@@ -1,0 +1,51 @@
+Densi-assist
+Copyright (c) 2026 rundope. All rights reserved.
+
+This software, including its source code, build outputs (such as
+Densi-assist.html and the files deployed to GitHub Pages) and documentation,
+is the property of the copyright holder. It is not open-source software.
+
+1. Permitted use
+
+   You may, free of charge and without asking:
+   a) use the web app at https://rundope.github.io/Densi-assist/ or the
+      single-file build Densi-assist.html to analyse your own images,
+      including in research and commercial work;
+   b) give an unmodified copy of Densi-assist.html to other people so that
+      they can use it, free of charge and with this notice kept intact;
+   c) view the source code on GitHub as allowed by the GitHub Terms of Service.
+
+2. Not permitted without prior written permission of the copyright holder
+
+   a) copying, modifying, translating or creating derivative works of the
+      source code or build outputs, in whole or in part, except as allowed
+      in section 1;
+   b) publishing, distributing, sublicensing, selling or renting the
+      software or a modified version;
+   c) hosting the software or a modified version on another website,
+      server or service.
+
+3. Your data and results
+
+   Images are processed inside your browser and are not sent to the
+   copyright holder. Numbers, tables and files you produce with the
+   software belong to you.
+
+4. Third-party components
+
+   The software includes open-source components that remain under their
+   own licenses. See THIRD_PARTY_LICENSES.txt. Nothing in this license
+   limits your rights under those licenses.
+
+5. No warranty
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+   OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+   MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+   YOU ARE RESPONSIBLE FOR CHECKING RESULTS BEFORE RELYING ON THEM. IN NO
+   EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR
+   OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE
+   OR ITS USE.
+
+For permission requests, contact the copyright holder through
+https://github.com/rundope.

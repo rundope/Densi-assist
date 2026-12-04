@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import type { Plugin } from 'vite';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
+import { asHtmlComment, thirdPartyLicensesText } from './scripts/licenses';
 
 const root = dirname(fileURLToPath(import.meta.url));
 
@@ -13,7 +14,7 @@ const root = dirname(fileURLToPath(import.meta.url));
 export default defineConfig(({ mode }) => {
   const standalone = mode === 'standalone';
   return {
-    plugins: [react(), ...(standalone ? [singleFileHtml()] : [])],
+    plugins: [react(), licenseNotices(standalone), ...(standalone ? [singleFileHtml()] : [])],
     // 특정 경로로 고정하려면 BASE_PATH=/경로/ npm run build
     base: process.env.BASE_PATH || './',
     resolve: standalone
@@ -47,6 +48,37 @@ export default defineConfig(({ mode }) => {
     },
   };
 });
+
+/**
+ * 오픈소스 라이선스 고지. 빌드할 때마다 저장소 루트의 THIRD_PARTY_LICENSES.txt를 다시 만들고,
+ * 웹 배포본(dist/)에는 이 파일과 LICENSE를 함께 넣고 index.html에 안내 주석을 단다.
+ * 단독 실행판은 파일 하나로만 전달되므로 HTML 안에 고지 전문을 주석으로 넣는다.
+ */
+function licenseNotices(standalone: boolean): Plugin {
+  let text = '';
+  return {
+    name: 'densi-license-notices',
+    apply: 'build',
+    buildStart() {
+      text = thirdPartyLicensesText(root);
+      const file = join(root, 'THIRD_PARTY_LICENSES.txt');
+      if (!existsSync(file) || readFileSync(file, 'utf8') !== text) writeFileSync(file, text);
+      if (!standalone) {
+        this.emitFile({ type: 'asset', fileName: 'THIRD_PARTY_LICENSES.txt', source: text });
+        this.emitFile({ type: 'asset', fileName: 'LICENSE', source: readFileSync(join(root, 'LICENSE'), 'utf8') });
+      }
+    },
+    transformIndexHtml(html) {
+      const notice = standalone
+        ? asHtmlComment(`Densi-assist - Copyright (c) 2026 rundope. All rights reserved.\nLicense terms: see LICENSE in the Densi-assist repository.\n\n${text}`)
+        : '<!-- Densi-assist - Copyright (c) 2026 rundope. All rights reserved. See LICENSE. Open-source licenses: THIRD_PARTY_LICENSES.txt -->';
+      // <meta charset>는 파일 앞 1024바이트 안에 있어야 하므로 그 뒤에 넣는다 (앞에 넣으면 한글이 깨질 수 있음)
+      const out = html.replace(/(<meta charset[^>]*>)/i, `$1\n    ${notice}`);
+      if (out === html) throw new Error('index.html에 <meta charset>이 없어 라이선스 고지를 넣지 못했습니다.');
+      return out;
+    },
+  };
+}
 
 /**
  * 빌드가 끝나 파일이 모두 쓰인 뒤, index.html에 JS·CSS를 넣어 파일 하나(Densi-assist.html)로 만든다.

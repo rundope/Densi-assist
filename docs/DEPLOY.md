@@ -166,5 +166,5 @@ BASE_PATH=/tools/densi-assist/ npm run build
 
 ## 5. 확인이 필요한 사항
 
-- **라이선스**: `package.json`의 `license`를 `UNLICENSED`(사내 전용, 외부 사용 불가)로 두었습니다. 공개 저장소로 오픈소스로 배포하려면 라이선스를 정해 `LICENSE` 파일을 추가하세요.
+- **라이선스**: 저작권자 독점(All rights reserved, `LICENSE` 참고, `package.json`은 `SEE LICENSE IN LICENSE`). 웹앱 사용과 수정하지 않은 `Densi-assist.html` 전달은 자유, 소스 복제·수정·재배포와 다른 웹사이트 탑재는 허락 필요. 앱에 들어간 오픈소스 라이선스 원문은 빌드가 `THIRD_PARTY_LICENSES.txt`로 만들어 `dist/`에 함께 넣고, 단독 실행판에는 HTML 주석으로 넣습니다. 홈페이지 등에 올릴 때 이 파일을 빼지 마세요.
 - **공개 여부**: 저장소를 공개(public)로 만들면 소스 코드와 문서가 모두 공개됩니다. 실험 이미지는 `.gitignore`로 빠져 있지만, 올리기 전에 변경 목록을 한 번 더 확인하세요.

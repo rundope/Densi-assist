@@ -111,6 +111,7 @@ src/
   ui/           Screens (analyze, results)
 tests/          Tests and test images
 docs/           Manuals, deployment guide, design, prior research
+scripts/        Build helpers (generates the open-source license notices)
 .github/        CI (check and build), GitHub Pages deployment
 ```
 
@@ -125,4 +126,9 @@ docs/           Manuals, deployment guide, design, prior research
 
 ## License
 
-Internal use (UNLICENSED). Choose a license before any public release.
+Copyright © 2026 rundope. All rights reserved. This is not open-source software. See [LICENSE](LICENSE) for the full terms.
+
+- You may use the web address or `Densi-assist.html` to analyse your own images, including in research and commercial work.
+- You may give an unmodified copy of `Densi-assist.html` to other people free of charge.
+- Copying, modifying or redistributing the source code or builds, or hosting them on another website, needs the copyright holder's permission.
+- The licenses of the open-source libraries inside the app are in [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt), which is regenerated on every build.
