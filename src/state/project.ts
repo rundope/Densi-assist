@@ -2,13 +2,14 @@ import { makeSpec } from '../core/baseline/registry';
 import {
   PROJECT_SCHEMA, type Band, type Calibration, type Gel, type Lane, type Project, type Target,
 } from '../core/types';
+import { tr } from '../i18n';
 
 export const uid = (prefix = '') =>
   prefix + Math.random().toString(36).slice(2, 8) + Date.now().toString(36).slice(-4);
 
 export const TARGET_COLORS = ['#2f7fd8', '#e0712c', '#2aa876', '#c24dbd', '#d4a017', '#5a6fd6', '#d64f5a', '#3aa6b9'];
 
-export function newProject(name = '새 프로젝트'): Project {
+export function newProject(name = tr('새 프로젝트')): Project {
   const now = new Date().toISOString();
   return {
     schema: PROJECT_SCHEMA,
@@ -54,7 +55,7 @@ export function newBand(start: number, end: number, p: Partial<Band> = {}): Band
 export function newTarget(existing: Target[], name?: string): Target {
   return {
     id: uid('t'),
-    name: name ?? `타깃 ${existing.length + 1}`,
+    name: name ?? tr('타깃 {n}', { n: existing.length + 1 }),
     color: TARGET_COLORS[existing.length % TARGET_COLORS.length],
     isLoadingControl: false,
   };
@@ -63,7 +64,7 @@ export function newTarget(existing: Target[], name?: string): Target {
 export function newCalibration(existing: Calibration[]): Calibration {
   return {
     id: uid('c'),
-    name: `표준곡선 ${existing.length + 1}`,
+    name: tr('표준곡선 {n}', { n: existing.length + 1 }),
     unit: 'ng',
     model: 'linear',
     weighting: 'none',
@@ -75,7 +76,7 @@ export function newCalibration(existing: Calibration[]): Calibration {
 
 /** 이전 버전 프로젝트 파일을 현재 구조로 맞춘다 */
 export function migrateProject(p: Project): Project {
-  if (p.schema !== PROJECT_SCHEMA) throw new Error(`지원하지 않는 프로젝트 형식입니다: ${String(p.schema)}`);
+  if (p.schema !== PROJECT_SCHEMA) throw new Error(tr('지원하지 않는 프로젝트 형식입니다: {s}', { s: String(p.schema) }));
   p.settings ??= { negative: 'clip', loadingControlId: null, referenceSample: null };
   p.targets ??= [];
   p.calibrations ??= [];

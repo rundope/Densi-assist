@@ -4,6 +4,7 @@ import type { Project } from '../core/types';
 import { getImage, putImage } from '../engine/imageStore';
 import { migrateProject, uid } from './project';
 import { useApp } from './store';
+import { tr } from '../i18n';
 
 export interface ProjectIndexEntry {
   id: string;
@@ -95,7 +96,7 @@ export async function importProjectFile(file: File): Promise<Project> {
   const buf = new Uint8Array(await file.arrayBuffer());
   const entries = unzipSync(buf);
   const json = entries['project.json'];
-  if (!json) throw new Error('project.json이 없는 파일입니다.');
+  if (!json) throw new Error(tr('project.json이 없는 파일입니다.'));
   const p = migrateProject(JSON.parse(strFromU8(json)) as Project);
   for (const [name, bytes] of Object.entries(entries)) {
     if (!name.startsWith('images/')) continue;
@@ -105,7 +106,7 @@ export async function importProjectFile(file: File): Promise<Project> {
   const existing = await listProjects();
   if (existing.some((e) => e.id === p.id)) {
     p.id = uid('p');
-    p.name = `${p.name} (가져옴)`;
+    p.name = `${p.name} ${tr('(가져옴)')}`;
   }
   return p;
 }

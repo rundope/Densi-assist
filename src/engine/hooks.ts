@@ -4,6 +4,7 @@ import type { BandRow } from '../core/results';
 import type { Calibration, Gel, Project } from '../core/types';
 import { useApp } from '../state/store';
 import { analyzeLane, engine, type GelStatus, type ProcessedGel } from './engine';
+import { tr } from '../i18n';
 
 export function useEngineVersion() {
   return useSyncExternalStore(engine.subscribe, engine.version);
@@ -41,13 +42,13 @@ export interface CalibrationEval {
 }
 
 export function signalForSource(project: Project, cal: Calibration, row: Calibration['rows'][number]): { value: number | null; label: string } {
-  if (row.source.kind === 'manual') return { value: row.source.value, label: '직접 입력' };
+  if (row.source.kind === 'manual') return { value: row.source.value, label: tr('직접 입력') };
   const { gelId, laneId, bandId } = row.source;
   const gel = project.gels.find((g) => g.id === gelId);
   const lane = gel?.lanes.find((l) => l.id === laneId);
   const bi = lane?.bands.findIndex((b) => b.id === bandId) ?? -1;
-  if (!gel || !lane || bi < 0) return { value: null, label: '밴드가 삭제됨' };
-  const label = `${gel.name} · ${lane.sample || `레인 ${gel.lanes.indexOf(lane) + 1}`} · 밴드 ${bi + 1}`;
+  if (!gel || !lane || bi < 0) return { value: null, label: tr('밴드가 삭제됨') };
+  const label = `${gel.name} · ${lane.sample || tr('레인 {n}', { n: gel.lanes.indexOf(lane) + 1 })} · ${tr('밴드 {n}', { n: bi + 1 })}`;
   const st = engine.status(gel.id);
   if (st.state !== 'ready') return { value: null, label };
   const an = analyzeLane(gel, lane, st.data, project.settings.negative);
@@ -90,7 +91,7 @@ export function buildBandRows(project: Project): BandRow[] {
           }
         }
         rows.push({
-          gelId: gel.id, gelName: gel.name, laneId: lane.id, laneIndex: li, sample: lane.sample || `레인 ${li + 1}`,
+          gelId: gel.id, gelName: gel.name, laneId: lane.id, laneIndex: li, sample: lane.sample || tr('레인 {n}', { n: li + 1 }),
           bandId: band.id, bandIndex: bi, targetId: band.targetId,
           position: an.profile.top + m.peak, rf: m.peak / len,
           height: m.height, area: m.area, volume: m.volume,

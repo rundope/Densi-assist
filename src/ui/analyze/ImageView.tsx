@@ -8,6 +8,8 @@ import { findGel, useApp } from '../../state/store';
 import { renderToImageData, sourceFor, fmt } from '../render';
 import { Icon, useElementSize } from '../common';
 import { BAND_DEFAULT_COLOR, DRAFT, LANE_EXCLUDED, LANE_NORMAL, LANE_SELECTED } from '../colors';
+import { tr } from '../../i18n';
+import { Rich } from '../Rich';
 
 interface View { scale: number; tx: number; ty: number }
 
@@ -427,7 +429,7 @@ export function ImageView({ gel, data, status }: { gel: Gel; data: ProcessedGel 
                   ))}
                   <text x={lane.cx} y={lane.top - sw(7)} fontSize={sw(13)} textAnchor="middle" fill={color} fontWeight={700}
                     style={{ pointerEvents: 'none', paintOrder: 'stroke' }} stroke="rgba(255,255,255,0.9)" strokeWidth={sw(3.5)}>
-                    {lane.sample || `레인 ${i + 1}`}
+                    {lane.sample || tr('레인 {n}', { n: i + 1 })}
                   </text>
                 </g>
               );
@@ -445,7 +447,7 @@ export function ImageView({ gel, data, status }: { gel: Gel; data: ProcessedGel 
               return ([[x, y0 - dy, -1], [xr, y0 + dy, 1]] as [number, number, number][]).map(([hx, hy, side]) => (
                 <circle key={side} data-kind="band-tilt" data-lane={lane.id} data-band={b.id} data-side={side}
                   cx={hx} cy={hy} r={sw(6)} fill={c} stroke="#fff" strokeWidth={sw(1.5)} style={{ cursor: 'ns-resize' }}>
-                  <title>위아래로 끌어 밴드 기울기를 맞춥니다</title>
+                  <title>{tr('위아래로 끌어 밴드 기울기를 맞춥니다')}</title>
                 </circle>
               ));
             })()}
@@ -465,37 +467,37 @@ export function ImageView({ gel, data, status }: { gel: Gel; data: ProcessedGel 
       {(status.state === 'loading' || status.state === 'processing') && (
         <>
           <div className="progress" style={{ width: `${status.state === 'processing' ? Math.max(5, status.progress * 100) : 5}%` }} />
-          {!data && <div className="center-msg">이미지 처리 중…</div>}
+          {!data && <div className="center-msg">{tr('이미지 처리 중…')}</div>}
         </>
       )}
       {status.state === 'error' && <div className="center-msg"><div className="note err">{status.message}</div></div>}
 
       <div className="hud">
         <div className="hud-chip">{Math.round(view.scale * 100)}%</div>
-        {zoomed && <div className="hud-chip pan">화면 이동: 오른쪽 버튼 끌기</div>}
+        {zoomed && <div className="hud-chip pan">{tr('화면 이동: 오른쪽 버튼 끌기')}</div>}
         {hover && hoverRaw != null && (
           <div className="hud-chip">
-            x {Math.floor(hover.x)}, y {Math.floor(hover.y)} · 원본 {fmt(hoverRaw, 5)} · 신호 {fmt(hoverSig, 4)}
+            x {Math.floor(hover.x)}, y {Math.floor(hover.y)} · {tr('원본')} {fmt(hoverRaw, 5)} · {tr('신호')} {fmt(hoverSig, 4)}
           </div>
         )}
-        {selectedLane && <div className="hud-chip">선택: {selectedLane.sample || '레인'} · 폭 {Math.round(selectedLane.width)}px</div>}
+        {selectedLane && <div className="hud-chip">{tr('선택: {name} · 폭 {w}px', { name: selectedLane.sample || tr('레인@one'), w: Math.round(selectedLane.width) })}</div>}
       </div>
       {zoomed && !panLearned && !drag && (
         <div className="pan-hint" role="status">
           <MouseIcon />
           <div>
-            <b>확대한 화면을 옮기려면</b>
-            <span>마우스 <em>오른쪽 버튼</em>을 누른 채 끄세요</span>
-            <small>왼쪽 버튼으로 끌면 {ui.tool === 'band' ? '밴드가' : '레인이'} 그려집니다 · 휠: 확대/축소</small>
+            <b>{tr('확대한 화면을 옮기려면')}</b>
+            <span><Rich text={tr('마우스 **오른쪽 버튼**을 누른 채 끄세요')} /></span>
+            <small>{ui.tool === 'band' ? tr('왼쪽 버튼으로 끌면 밴드가 그려집니다 · 휠: 확대/축소') : tr('왼쪽 버튼으로 끌면 레인이 그려집니다 · 휠: 확대/축소')}</small>
           </div>
-          <button className="btn sm" onClick={() => { sessionStorage.setItem(PAN_LEARNED_KEY, '1'); setPanLearned(true); }}>알겠어요</button>
+          <button className="btn sm" onClick={() => { sessionStorage.setItem(PAN_LEARNED_KEY, '1'); setPanLearned(true); }}>{tr('알겠어요')}</button>
         </div>
       )}
       <div className="view-controls">
-        <button className="btn sm icon" onClick={() => zoomBy(1 / 1.25)} title="축소"><Icon name="zoomout" size={14} /></button>
-        <button className="btn sm icon" onClick={() => zoomBy(1.25)} title="확대"><Icon name="zoomin" size={14} /></button>
-        <button className="btn sm icon" onClick={() => { userMoved.current = false; fit(); }} title="화면에 맞춤 (F)"><Icon name="fit" size={14} /></button>
-        <button className="btn sm icon" onClick={() => { userMoved.current = true; setView((v) => ({ ...v, scale: 1, tx: size.width / 2 - (data?.width ?? 0) / 2, ty: size.height / 2 - (data?.height ?? 0) / 2 })); }} title="100% 원본 크기">1:1</button>
+        <button className="btn sm icon" onClick={() => zoomBy(1 / 1.25)} title={tr('축소')}><Icon name="zoomout" size={14} /></button>
+        <button className="btn sm icon" onClick={() => zoomBy(1.25)} title={tr('확대')}><Icon name="zoomin" size={14} /></button>
+        <button className="btn sm icon" onClick={() => { userMoved.current = false; fit(); }} title={tr('화면에 맞춤 (F)')}><Icon name="fit" size={14} /></button>
+        <button className="btn sm icon" onClick={() => { userMoved.current = true; setView((v) => ({ ...v, scale: 1, tx: size.width / 2 - (data?.width ?? 0) / 2, ty: size.height / 2 - (data?.height ?? 0) / 2 })); }} title={tr('100% 원본 크기')}>1:1</button>
       </div>
     </div>
   );

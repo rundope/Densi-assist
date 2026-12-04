@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { tr } from '../i18n';
 
 const PATHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
@@ -31,6 +32,7 @@ const PATHS: Record<string, string> = {
   star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
   filter: 'M3 5h18l-7 8v6l-4 2v-8z',
+  globe: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   rotate: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
   flip: 'M12 3v18M8 7 3 12l5 5M16 7l5 5-5 5',
@@ -151,7 +153,7 @@ export function Modal({ title, onClose, children, width }: { title: ReactNode; o
   return (
     <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal" style={width ? { width: `min(${width}px, 100%)` } : undefined} role="dialog" aria-modal>
-        <div className="modal-head"><h3>{title}</h3><button className="btn ghost icon" onClick={onClose} aria-label="닫기"><Icon name="x" /></button></div>
+        <div className="modal-head"><h3>{title}</h3><button className="btn ghost icon" onClick={onClose} aria-label={tr('닫기')}><Icon name="x" /></button></div>
         <div className="modal-body">{children}</div>
       </div>
     </div>
@@ -260,7 +262,7 @@ export function Help({ children }: { children: ReactNode }) {
   }, [pos]);
   return (
     <>
-      <button ref={btn} type="button" className={`help-btn ${pos ? 'on' : ''}`} aria-label="설명 보기" title="설명 보기"
+      <button ref={btn} type="button" className={`help-btn ${pos ? 'on' : ''}`} aria-label={tr('설명 보기')} title={tr('설명 보기')}
         onClick={(e) => {
           e.stopPropagation();
           if (pos) { setPos(null); return; }

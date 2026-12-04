@@ -7,6 +7,7 @@ import { getImage } from './imageStore';
 import type { ProcessRequest, ProcessResponse } from './processor.worker';
 import { NEED_CHANNELS, baseKeyOf } from './workerProtocol';
 import { createProcessorWorker } from './createWorker';
+import { tr } from '../i18n';
 
 export interface ProcessedGel {
   key: string;
@@ -71,7 +72,7 @@ function getWorker() {
     worker = createProcessorWorker();
     // 워커를 불러오지 못하면 "처리 중"에 멈추지 않고 오류로 알린다
     worker.onerror = (e) => {
-      const message = `이미지 처리 모듈을 불러오지 못했습니다${e.message ? `: ${e.message}` : ''}. 웹 주소(http)로 접속하거나 Densi-assist.html을 Chrome·Edge로 여세요.`;
+      const message = tr('이미지 처리 모듈을 불러오지 못했습니다{err}. 웹 주소(http)로 접속하거나 Densi-assist.html을 Chrome·Edge로 여세요.', { err: e.message ? `: ${e.message}` : '' });
       for (const [id, p] of pending) {
         pending.delete(id);
         pendingGel.delete(id);
@@ -151,7 +152,7 @@ export const engine = {
     if (!p) {
       p = (async () => {
         const bytes = await getImage(gel.imageKey);
-        if (!bytes) throw new Error('원본 이미지를 찾을 수 없습니다. 프로젝트 파일에서 다시 가져오세요.');
+        if (!bytes) throw new Error(tr('원본 이미지를 찾을 수 없습니다. 프로젝트 파일에서 다시 가져오세요.'));
         return decodeImage(bytes, gel.fileName, gel.page);
       })();
       p.catch(() => decoded.delete(k));

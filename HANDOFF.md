@@ -3,13 +3,13 @@
 > 작성: 2026-09-26, 이전 Claude Code 세션(대화 ID `3c01a325-6a5f-4ad0-8772-0577523ce83c`)에서 작성.
 > 이 문서만 읽고 작업을 이어갈 수 있게 쓴 것이다. 코드와 이전 대화에서 확인된 사실만 적었고, 불확실한 것은 "확실하지 않음"으로 표시했다.
 > **[Claude 판단]** = 사용자가 직접 요구하지 않았고 이전 Claude가 판단해 넣은 것. 표시가 없으면 사용자가 요구했거나 승인한 것.
-> 사용자와의 대화는 **한국어**로 한다. UI 문구도 한국어다.
+> 사용자와의 대화는 **한국어**로 한다. UI 문구는 **한국어 원문 + 영어·중국어 번역**(2026-12-04, 오른쪽 위 🌐로 전환). 새 화면 문구는 `tr('한국어')`로 쓰고 `src/i18n/en.ts`·`zh.ts`에 번역을 넣는다(4장 "다국어" 참고).
 
 ---
 
 ## 0. 한 줄 요약
 
-전기영동 겔·웨스턴 블롯 사진에서 밴드 진하기를 정량하는 **브라우저 전용 웹앱**(ImageJ Gel Analyzer 대체). React 19 + TypeScript + Vite. 현재 v0.3.0(이후 기능 추가됨), 테스트 48개(`real-gel.png` 없으면 47 통과 + 1 skip). 설치 없이 쓰는 단독 실행판 `Densi-assist.html`(HTML 파일 하나, 약 1MB)도 빌드로 만들어진다. GitHub 업로드는 끝났고(저장소 `rundope/Densi-assist`, `main`), 저장소는 2026-11-27에 **공개로 전환**했고 Pages Source를 GitHub Actions로 설정해 배포에 성공했다. 실제 주소는 **`https://rundope.github.io/Densi-assist/`**(대소문자 구분. 소문자 `densi-assist`는 404). `main` push 시 자동 배포. 비공개로 되돌리면 무료 요금제에서 Pages가 불가하므로 `Densi-assist.html` 다운로드 방식을 쓴다. 개인 PC 경로는 공개 대비로 일반 표기(`<이전 PC>` 등)로 바꿨다. 홈페이지 탑재는 **준비만 되어 있고 아직 하지 않았다**.
+전기영동 겔·웨스턴 블롯 사진에서 밴드 진하기를 정량하는 **브라우저 전용 웹앱**(ImageJ Gel Analyzer 대체). React 19 + TypeScript + Vite. 현재 v0.3.0(이후 기능 추가됨), 테스트 53개(`core.test.ts` 48 + `i18n.test.ts` 5, `real-gel.png` 없으면 52 통과 + 1 skip). 설치 없이 쓰는 단독 실행판 `Densi-assist.html`(HTML 파일 하나, 약 1MB)도 빌드로 만들어진다. GitHub 업로드는 끝났고(저장소 `rundope/Densi-assist`, `main`), 저장소는 2026-11-27에 **공개로 전환**했고 Pages Source를 GitHub Actions로 설정해 배포에 성공했다. 실제 주소는 **`https://rundope.github.io/Densi-assist/`**(대소문자 구분. 소문자 `densi-assist`는 404). `main` push 시 자동 배포. 비공개로 되돌리면 무료 요금제에서 Pages가 불가하므로 `Densi-assist.html` 다운로드 방식을 쓴다. 개인 PC 경로는 공개 대비로 일반 표기(`<이전 PC>` 등)로 바꿨다. 홈페이지 탑재는 **준비만 되어 있고 아직 하지 않았다**.
 
 ---
 
@@ -57,7 +57,7 @@
 | `package.json` | 스크립트: `dev`, `build`(타입검사→웹빌드→단독실행판), `build:standalone`, `preview`, `test`, `typecheck`, `check`. `license: UNLICENSED` [Claude 판단] |
 | `package-lock.json` | 의존성 고정. `xlsx`는 SheetJS CDN tarball URL |
 | `tsconfig.json` | strict, `noUnusedLocals`. include: `src`, `tests`, `vite.config.ts` |
-| `README.md` | 소개, 실행, 폴더 구조, 문서 목록 |
+| `README.md` / `README.en.md` / `README.zh-CN.md` | 소개, 실행, 폴더 구조, 문서 목록 (한국어 / 영어 / 중국어 간체). 하나를 고치면 셋 다 고칠 것 |
 | `.gitignore` | `node_modules/`, `dist/`, `*.tsbuildinfo`, `.claude/`, `.vscode/`, `tests/fixtures/real-gel.png`(회사 실험 이미지, 보안) |
 | `.gitattributes` | LF 통일, 이미지·zip 바이너리 |
 | `.nvmrc` | `22` (CI가 이 값을 씀) |
@@ -70,7 +70,7 @@
 ### docs/
 | 파일 | 내용 |
 |---|---|
-| `USER_MANUAL.ko.md` / `.en.md` / `.ja.md` / `.zh-CN.md` | 사용자 매뉴얼 4개 언어(스크린샷 없음). 앱 화면은 한국어뿐이라, 번역판은 화면 문구를 **한국어 그대로** 적고 괄호에 번역을 붙임. 한국어판을 고치면 나머지 3개도 같이 고쳐야 함 |
+| `USER_MANUAL.ko.md` / `.en.md` / `.ja.md` / `.zh-CN.md` | 사용자 매뉴얼 4개 언어(스크린샷 없음). 2026-12-04부터 **영어·중국어판은 그 언어의 화면 문구**(앱 사전과 같은 말)로 씀. 일본어판은 앱에 일본어가 없어 예전처럼 한국어 화면 문구 + 괄호 번역. 한국어판을 고치면 나머지 3개도 같이 고쳐야 함 |
 | `DEPLOY.md` | GitHub 업로드 3가지 방법, 홈페이지 탑재(iframe 예시), GitHub Pages, 단독 실행판 배포 |
 | `DESIGN.md` | 설계 문서. **일부는 v0.2 기준이라 화면에서 숨긴 기능(표준곡선, 로딩 컨트롤 정규화, 베이스라인 16종 전체)을 설명함** — 현재 화면과 다를 수 있음 |
 | `images/` | 매뉴얼 그림. 지금은 `smoothing-before/after.png`(**합성 이미지**로 만든 부드럽게 전/후). **실제 실험 이미지는 저장소가 공개이므로 넣지 말 것** |
@@ -111,6 +111,12 @@
 | `actions.ts` | `clearLanes`(레인·밴드 모두 삭제), `addImageFiles`, `nameClipboardFiles`, `pasteFromClipboard`(붙여넣기 버튼), `removeGel`, `autoDetectLanes`, `detectBandsForLane`/`detectBandsAction`, `analyzeAllGels`, `copyLanesToGel`, `copySettingsToAll`, `createDemoProject`(합성 겔 3장 + 숨겨진 표준곡선 1개) |
 | `persist.ts` | IndexedDB 자동 저장(700ms 디바운스; 키 `projects:index`, `projects:current`, `project:<id>`), `.densi` 파일(zip: `project.json` + `images/<imageKey>`) 내보내기/가져오기 |
 
+### src/i18n — 화면 언어 (2026-12-04)
+| 파일 | 역할 |
+|---|---|
+| `index.ts` | `tr(한국어, {자리표시})` — 지금 언어의 문장을 돌려줌(사전에 없으면 한국어). `LANGS`(한국어/English/简体中文), `getLang`, `setLang(l, before)`(프로젝트를 저장한 뒤 `location.reload()` — 그래서 모듈 상수의 문구도 새 언어로 다시 만들어짐), `setLangForTest`. 언어는 localStorage `densi-lang` → 없으면 브라우저 언어(ko·zh, 그 밖은 en). Node(테스트)·워커에서는 ko. 같은 한국어가 뜻에 따라 달라야 하면 키 끝에 `@문맥`(예: `'레인@col'` = 표의 열 이름 "Lane", `'레인'` = 단계 이름 "Lanes"). 한국어에서는 `@문맥`을 떼고 보임 |
+| `en.ts` / `zh.ts` | 사전. 열쇠 = 코드의 한국어 원문. `tests/i18n.test.ts`가 ① 모든 `tr('…')` 문구가 두 사전에 있고 `{자리표시}`가 같은지 ② 사전에 안 쓰는 문구가 없는지 ③ `tr()`에 변수 대신 글자 그대로의 문자열만 넘기는지 ④ `tr()` 밖에 한국어 화면 문구가 없는지(주석·`console`·`// i18n-ignore-start … end` 구간·숨긴 표준곡선 파일 제외)를 검사 |
+
 ### src/ui — 화면
 | 파일 | 역할 |
 |---|---|
@@ -128,6 +134,7 @@
 | `results/sheetModel.ts` | 시트 순수 로직: `SHEET_COLS`(표시 `text`·복사 `copy`(반올림 없음)·정렬 `value`·필터 종류), `applyView`(필터→정렬), `rangeToTsv`, `rangeStats` |
 | `results/export.ts` | xlsx(시트: 샘플별 요약(타깃 지정 밴드가 있을 때만), 밴드, 설정), CSV(BOM), TSV. **값은 반올림하지 않은 전체 자릿수**(`full`). 타깃 열은 타깃이 지정된 밴드가 있을 때만. 동적 import로 지연 로딩 |
 | `calibration/CalibrationView.tsx` | 표준곡선 화면 — **어디에서도 렌더링하지 않음(숨김)** |
+| `Rich.tsx` | 번역 문장 안의 `**굵게**`와 `\n` 줄바꿈을 그려 주는 작은 컴포넌트(문단을 통째로 번역하기 위해) |
 | `common.tsx` | `Icon`, `NumberSlider`(`help`·`extra` 슬롯), **`Help`(라벨 옆 ? 아이콘, 누르면 설명 팝업, fixed 위치, 아래 공간이 모자라면 버튼 위로 뒤집고 화면 높이로 제한)**, `Menu`(fixed 위치라 가로 스크롤 영역에서도 안 잘림. 바깥이 스크롤되면 닫히고, **메뉴 안 목록 스크롤에는 안 닫힘**), `Seg`, `Menu`, `Modal`, `useElementSize`, `copyText`(HTTP에서도 되는 클립보드 복사), `pickFiles` |
 | `render.ts` | LUT 렌더(`renderToImageData`), **`originalSource`(원본)·`correctedSource`(보정 후 = 측정용 `signal`을 원본 극성으로 되돌린 값, 같은 밝기 범위)·`sourceFor(gel,data,mode)`**: 모든 화면(① 비교, ②·③ 이미지, 레인 띠, 썸네일)이 이 한 곳의 표시 규칙을 씀, 썸네일, 숫자 포맷(`fmt`, `fmtPct`, **`fmtArea` = 천 단위 쉼표 + 소수점 셋째 자리 고정, 화면 표시 전용**) |
 | `colors.ts` | 오버레이 색(선택 레인 파랑 `#0a7cff`, 레인 자홍 `#e5007d`, 밴드 주황 `#ff8a00`) |
@@ -137,6 +144,7 @@
 | 파일 | 내용 |
 |---|---|
 | `core.test.ts` | 48개(레인 간격 보정 1개, 레인 크기 맞춤 1개, 2D 배경 제거 5개 포함, +화면용 가우시안 블러 3개, 원본/보정 후 표시 일관성 6개): Whittaker 솔버, 베이스라인 면적 회수, 2D 배경, 합성 겔(극성·레인·선형성), 16-bit TIFF, 실제 겔(레인 7개), 밴드 기울기, 수동 바닥선, SHA-256, 표준곡선, 정규화 |
+| `i18n.test.ts` | 5개: 번역 누락·자리표시, 안 쓰는 사전 문구, `tr()`에 글자 그대로만, `tr()` 밖 한국어 금지, 언어 전환 |
 | `fixtures/gel16.tif` | 합성 16-bit TIFF (저장소 포함) |
 | `fixtures/real-gel.png` | **사용자가 대화에 첨부한 실제 SDS-PAGE 사진**(사다리 + 시료 6레인). gitignore. 없으면 해당 테스트 skip |
 
@@ -160,7 +168,7 @@ npm run check
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | Vitest 48개 (real-gel.png 없으면 47 통과 + 1 skip) |
+| `npm test` | Vitest 53개 (core 48 + i18n 5. real-gel.png 없으면 52 통과 + 1 skip) |
 | `npm run build` | `dist/`(웹 배포용, 상대 경로) + `Densi-assist.html`(루트와 `dist/` 양쪽) |
 | `npm run build:standalone` | `Densi-assist.html`만 |
 | `npm run preview` | `dist/` 미리보기 |
@@ -214,13 +222,15 @@ gitignore 대상이라 새 컴퓨터에는 없다. 필요하면 아래 내용으
 - 수동 베이스라인은 직선 → Rolling ball에서 수동으로 바꾸면 면적이 약 5% 달라질 수 있음 ("수동으로 다듬기" 버튼은 제거됨)(실제 겔 레인 4 밴드 2: 4,507 → 4,751)
 - 레인은 세로 직사각형만(곡선 레인 없음). 미세 회전(±10°)만 가능
 - 실제 이미지로 **ImageJ와 수치 대조는 아직 안 함**
-- 용어 혼용: 일부 UI에 "겔"이 남아 있음(예: "겔 전체 복사" 버튼, 그리드의 "모든 겔 자동 분석"). 사용자는 왼쪽 목록을 "이미지"로 바꾸라고만 요청함
+- ~~용어 혼용("겔" vs "이미지")~~ → 2026-12-04 다국어 작업 때 화면 문구의 "겔"을 모두 "이미지"로 통일함(코드 이름 `gel`은 그대로)
 - `docs/DESIGN.md` 일부가 현재 화면과 다름(2장 참고)
 - 대형 이미지(6000×4000 이상) 성능 미검증
 - `file://`에서 IndexedDB 자동 저장은 Edge·Chrome에서 확인. 다른 브라우저나 파일 경로를 옮겼을 때 저장 내용이 유지되는지는 **확실하지 않음**
 - 포화 표시: 빨간 표시·체크박스는 제거했으나 "포화" 배지와 경고 문구는 남아 있음(7장 미결)
 - `index.html`을 파일로 열면 `Densi-assist.html`로 이동하기 직전에 `/src/main.tsx` 로드 실패 콘솔 오류 2건이 찍힘(동작 영향 없음, 2026-09-27 발견, 미수정)
-- 화면 문구에 숨긴 기능·외부 제품명이 일부 남아 있음: 첫 화면·도움말의 "로딩 컨트롤", 데모 알림의 "표준 5점", 베이스라인 설명의 "Bio-Rad Image Lab"(2026-09-27 발견, 미수정)
+- ~~화면 문구의 숨긴 기능·외부 제품명~~ → 2026-12-04 정리: 첫 화면·도움말의 "로딩 컨트롤" 제거, 데모 알림 "표준 5점" 제거, 롤링볼 설명의 "Bio-Rad Image Lab" 제거, 그리드 옆 "정규화 기준"·타깃 안내 제거. 숨긴 베이스라인 설명의 ImageJ·TotalLab 언급은 남아 있음
+- 숨긴 기능(타깃 카드·결과의 샘플별 요약)은 번역하지 않고 `// i18n-ignore-start … end`로 묶어 둠 → 다시 켤 때 `tr()`로 감싸고 사전에 추가할 것. 표준곡선(`CalibrationView.tsx`, `core/calibration.ts`)도 번역 안 함
+- 다국어: 언어를 바꾸면 페이지를 새로 엶(저장 후 reload). 엑셀·CSV의 열 이름·시트 이름, 데모 프로젝트 이름, 레인 그래프 PNG 글자도 **그때의 화면 언어**로 나감("설정" 시트에 언어 기록). 화면 글자 길이가 언어마다 달라 좁은 곳(왼쪽 패널 표 등)은 영어로 확인할 것
 
 - 이미지 붙여넣기: Chromium에서 클립보드 이벤트를 흉내 낸 시험만 함. **실제 Ctrl+V, 붙여넣기 버튼의 권한 팝업, Firefox·Safari 동작은 미확인**. `file://`로 연 단독 실행판에서는 버튼이 보안 규칙상 막힐 수 있고 그 경우 Ctrl+V 안내 토스트가 뜸
 - 부드럽게를 측정에 적용하면 좁은 밴드 면적이 줄어듦(사다리 밴드 예: 1.5px에서 −3~6%). 넓은 밴드는 ~1.5%
@@ -301,6 +311,10 @@ gitignore 대상이라 새 컴퓨터에는 없다. 필요하면 아래 내용으
 | 배경 제거 "잡티 무시"(presmooth) 기본 끔 (ImageJ는 켬) | 사용자 사진에서 켜면 흐린 밴드 면적이 크게 줄어듦(롤링볼 50: −32.5% vs 끔 −6.9%). 사용자 결정 | 사용자 |
 | 이미지 붙여넣기(Ctrl+V, 붙여넣기 버튼). 글자 붙여넣기는 가로채지 않음. 클립보드 이름 `image.png`는 `붙여넣은 이미지 YYYYMMDD-HHMMSS`로 변경 | 사용자 요청 | 사용자 |
 | 저장소 공개 + GitHub Pages 배포(`https://rundope.github.io/Densi-assist/`, 대소문자 구분) | 사용자가 URL로 바로 쓰기를 원함. 비공개는 무료 요금제에서 Pages 불가 | 사용자 |
+| **화면 언어 선택: 한국어 / English / 简体中文, 오른쪽 위**(🌐 메뉴, 도움말 ? 왼쪽) | 사용자: "언어를 한국어랑 영어, 중국어를 선택할수있게 오른쪽 위에라든지 만들어줘" (2026-12-04) | 사용자 |
+| GitHub 설명(README)·매뉴얼을 영어·중국어로도 | 사용자: "깃헙에도 … 영어랑 중국어 설명도 적어줘" | 사용자 |
+| 다국어 구조: 한국어 원문을 사전 열쇠로 쓰는 `tr()`, 언어 바꾸면 저장 후 새로고침, 처음엔 브라우저 언어, 엑셀·CSV·데모·그래프 PNG도 화면 언어로, 번역 누락 검사 테스트 | 기존 한국어 코드를 크게 안 바꾸고 누락을 자동으로 잡기 위해 | [Claude 판단] |
+| 화면 문구 "겔" → "이미지" 통일, 숨긴 기능(로딩 컨트롤·정규화·표준 5점) 안내 문구와 외부 제품명(Bio-Rad) 제거, 첫 화면·도움말을 지금 작업 순서(①~④)로 다시 씀 | 번역하면서 낡은 문구를 그대로 옮기지 않기 위해 | [Claude 판단] |
 | 이미지는 서버로 보내지 않음(전부 브라우저) | 연구 데이터 보안, 정적 호스팅 가능 | [Claude 판단] |
 | 레인 창 크기 등 % 레인 길이 단위, Whittaker λ 1000점 기준 환산 | 해상도가 달라도 같은 설정이 비슷하게 동작 | [Claude 판단] |
 | 면적 = Σ(profile − baseline), 음수는 기본 0으로 | GelAnalyzer raw volume 방식, ImageJ의 래스터 면적보다 정밀 | [Claude 판단] |
@@ -337,7 +351,7 @@ gitignore 대상이라 새 컴퓨터에는 없다. 필요하면 아래 내용으
 6. **`Densi-assist.html`을 저장소에 넣을지**(빌드 산출물이라 코드와 어긋날 수 있음 — 수정 후 `npm run build` 필요)
 7. **홈페이지 탑재 방식**: 웹서버 하위 경로 / iframe / GitHub Pages / 단독 파일 배포 중 무엇으로 할지, 서버 HTTPS 여부
 8. **회사 방화벽**: `cdn.sheetjs.com` 차단 시 `npm ci` 실패 → 허용 요청 또는 다른 엑셀 라이브러리로 교체 필요
-9. UI 용어 "겔" vs "이미지" 통일 범위
+9. ~~UI 용어 "겔" vs "이미지" 통일 범위~~ → 2026-12-04 화면 문구는 모두 "이미지"로 통일(사용자 확인은 안 받음)
 10. ~~단계 이름·구조 개편~~ → 2026-11-27 구현 완료(스텝바 + 이미지 준비 화면). 남은 점: 위쪽 분석/결과 탭과 4단계 "결과"가 중복됨(탭 유지 가정), 슬라이더 겹쳐 보기는 제외, 배경 제거는 ① 이미지 준비 묶음 안으로 옮김(번호 ②는 그대로)
 11. **밝기 단계 수 경고**: 업로드 이미지의 고유 회색 단계 수가 적으면(예: 파워포인트 복사로 4-bit 디더링) 경고. 승인 대기
 12. **검색 노출**: `index.html`에 meta description/Open Graph를 넣을지, `noindex`로 막을지(회사 보안과 연동). 나중에 하기로 함
@@ -441,6 +455,7 @@ Densito Assist (<이전 PC 경로>/Densito-assist) is a browser-based gel/wester
 | 09-26~27 | 새 PC 이관 | 새 PC(`<새 PC 작업 폴더>`)에서 환경 점검 → Node 설치 → 테스트·개발 서버·단독 실행판·하위 경로 재확인. 폴더를 `Densi-assist`로 바꾸고 이름 통일(`.densi`, `densi-project/1`, 옛 형식 호환 없음) |
 | 09-27 | 배포 준비 2 | 매뉴얼 4개 언어(ko/en/ja/zh-CN), zip 재생성(프로젝트 바깥), `.gitignore`에 `*.zip`, `git init`, 불필요 파일(`dist/`, 프로젝트 안 옛 zip) 삭제 |
 | 11-27 | 클라우드 세션 | `cdn.sheetjs.com` 허용 후 검증 → 저장소 공개 + GitHub Pages 배포(`main` push 자동) → README 주소 → **이미지 붙여넣기**(Ctrl+V·버튼) → **화면 구조 변경**(이미지 띠 위, 패널 왼쪽) → **부드럽게(노이즈 제거)** 추가 → 부드럽게·감마 "측정에도 적용"(기본 켜짐) → ? 도움말 → "화면 밝기" 제거 → 이미지 메뉴 잘림 수정 → 매뉴얼 부드럽게 전/후 그림 |
+| 12-04 | 다국어 | 오른쪽 위 🌐 언어 메뉴(한국어/English/简体中文), 화면 문구 약 550개 `tr()` + 영어·중국어 사전, 번역 누락 검사 테스트, 엑셀·CSV·데모·그래프 PNG 현지화, "겔"→"이미지", 낡은 안내 문구 정리, README 3개 언어, 영어·중국어 매뉴얼을 현지 화면 문구로 |
 | 12-04 | 결과 시트 2 | 이미지별 시트만(전체 제거), 왼쪽 이미지 + 밴드 강조(양방향 클릭), 열 필터·정렬(▾), 기울기 열 제거, 엑셀식 칸 선택·Ctrl+C·상태 줄 합계, 매뉴얼 4개 언어 |
 | 12-04 | 결과 시트 | 타깃 (선택) 숨김 + 할 일 기록(밴드 기준 / cal curve), 결과 탭을 엑셀 시트 모양으로(시트 탭·레인 묶음·? 읽는 법), 면적 표시 소수점 셋째 자리, 복사·CSV·엑셀 전체 자릿수, 매뉴얼 4개 언어 |
 | 12-04 | 밴드 단계 3 | 3 밴드 / 4 타깃 (선택) 분리, 복사 버튼 이름, 구간 → 모든 레인·밴드 사용법 제거, 타깃 설명·이름 ? 도움말, ? 창이 화면 아래에서 잘리던 문제(위로 뒤집기), 그래프 클릭으로 밴드 선택, 매뉴얼 4개 언어 |
@@ -456,7 +471,7 @@ Densito Assist (<이전 PC 경로>/Densito-assist) is a browser-based gel/wester
 
 ## 12. 새 세션의 첫 체크리스트
 
-1. **설치와 검사**: `npm ci` → `npm run check`. 기대값: 타입 오류 0, 테스트 48개 중 47개 통과(`real-gel.png`가 없으면 1개 skip), 빌드 후 `Densi-assist.html` 갱신 로그. `npm ci`가 실패하면 먼저 `cdn.sheetjs.com` 접근 가능 여부 확인
+1. **설치와 검사**: `npm ci` → `npm run check`. 기대값: 타입 오류 0, 테스트 53개 중 52개 통과(`real-gel.png`가 없으면 1개 skip), 빌드 후 `Densi-assist.html` 갱신 로그. `npm ci`가 실패하면 먼저 `cdn.sheetjs.com` 접근 가능 여부 확인
 2. **개발 서버로 화면 확인**: `npm run dev` → 첫 화면에서 "데모 프로젝트로 둘러보기" → 이미지 3장, 레인·밴드 표시, ① ② ③ 도구 버튼, 결과 탭이 나오는지. (Claude 데스크톱 앱을 쓰면 3장의 `.claude/launch.json`을 다시 만든다)
 3. **단독 실행판 확인**: 탐색기에서 `index.html` 또는 `Densi-assist.html`을 더블클릭(Chrome/Edge) → 이미지 추가 → 레인 검출 (Auto) → 밴드 검출 (Auto)가 되는지
 4. **Git 상태 확인**: 새 컴퓨터에서 저장소로 받았는지(`git status`), 아니면 폴더 복사인지. 이 PC에서는 Git 커밋이 한 번도 없었음. GitHub에 올렸다면 Actions의 CI 통과 여부
