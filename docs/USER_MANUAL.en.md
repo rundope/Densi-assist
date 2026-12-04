@@ -84,7 +84,7 @@ Fastest route: **add images → ② 레인 → 레인 검출 (Auto) → ③ 밴�
 | **H** Settings panel | | Shows only the functions for the current step, each in a **numbered, bordered card**. One card = the range you can adjust for that function. The card you are working in gets a blue border. Click **?** next to a name for an explanation |
 | ↶ ↷ | | Undo / redo (Ctrl+Z / Ctrl+Shift+Z) |
 
-The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **베이스라인** (Baseline) · 2 **배경 제거** (Background removal) · 3 **밴드 · 타깃** (Bands · Targets).
+The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **배경 제거** (Background removal) · 2 **베이스라인** (Baseline) · 3 **밴드 · 타깃** (Bands · Targets).
 
 > New to the app? Use **프로젝트 ▾ → 데모 프로젝트 만들기** (Create demo project), or **데모 프로젝트로 둘러보기** (Explore with demo project) on the start screen, to open a project with three sample images.
 
@@ -188,7 +188,7 @@ You can do this right away without switching tools.
 
 Use this only when the **whole** image has strong stains or shading. Usually leave it on **사용 안 함** (Off) and rely on the baseline.
 
-> The same background removal card also appears on the left in the **③ 밴드** (Band) step (same setting). If you change it there while looking at the graph, the areas are recalculated right away.
+> The same background removal card is also at the top left of the **③ 밴드** (Band) step (**1 배경 제거**, same setting). It is for when you want to **adjust once more** the background removal already applied here, after setting bands and looking at the graph. Changes recalculate the areas right away.
 
 - Choose a method
   - **롤링볼 / 파라볼로이드** (Rolling ball / Paraboloid): sets the whole background to 0 (ImageJ style). The picture turns white, but the lane baseline is still applied separately for measurement.
@@ -202,12 +202,13 @@ Use this only when the **whole** image has strong stains or shading. Usually lea
 
 ## 6. ③ Band — set up bands
 
-Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into three cards: **1 베이스라인** (Baseline) · **2 배경 제거** (Background removal) · **3 밴드 · 타깃** (Bands · Targets).
+Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into three cards: **1 배경 제거** (Background removal) · **2 베이스라인** (Baseline) · **3 밴드 · 타깃** (Bands · Targets). (The step's subtitle is **측정 영역 설정** (Set measurement regions).)
 
 | Button | What it does |
 |---|---|
 | **밴드 그리기** (Draw bands) | On the image: drag **up/down** inside a lane / on the graph below: drag **left/right** |
 | **밴드 검출 (Auto)** (Detect bands) | Finds the bands in all lanes automatically |
+| **▾** (right next to Detect bands) | Opens the auto-detection settings. Change **작은 밴드도 찾기** (Also find small bands: peaks above this % of the largest band count as bands; lower finds fainter bands) and **밴드 경계** (Band edge: where the signal falls below this % of the peak height is the band end; lower makes bands wider), then click **이 설정으로 밴드 검출 (Auto)** (Detect bands with these settings). Detecting again replaces the current bands; undo with Ctrl+Z if needed |
 
 ### Adjusting bands
 
@@ -246,7 +247,6 @@ Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar 
 - **겔 전체 복사** (Copy whole gel): copies the bands of every lane in this image at once
 - **구간 → 모든 레인** (Ranges → all lanes): copies this lane's band ranges to all other lanes
 - **타깃** (Target, protein name): create a name with **+ 타깃**, select a band, then click the target — it is assigned **to all bands at the same height at once**. Double-click a target name to rename it. Targets are used in the per-sample summary on the Results tab.
-- **자동 검출 민감도** (Auto-detection sensitivity): controls whether faint bands are found and where band ends are placed.
 
 ---
 
@@ -258,7 +258,7 @@ The **baseline** is the **floor line** under the bands in the graph. The area ab
 > - Background removal: removes stains and shading from the **whole image** (optional).
 > - Baseline: sets the floor line in the graph **for each lane** (always used).
 
-Choose a method (**방법**) in the **1 베이스라인** (Baseline) card on the left in the ③ Band step. The method applies to **all lanes in this image**.
+Choose a method (**방법**) in the **2 베이스라인** (Baseline) card on the left in the ③ Band step. The method applies to **all lanes in this image**.
 
 | Method on screen | Description | When |
 |---|---|---|
@@ -419,7 +419,7 @@ A. That is expected. Gamma and brightness only affect the display. See [section 
 A. First check that the **band color** setting in ① Image is correct. If it is still off, drag the lanes into place or draw them yourself. For gels with almost no gap between lanes, draw one lane by dragging, then **click once** at each neighboring position to add lanes of the same size quickly.
 
 **Q. Too many (or too few) bands are detected.**
-A. In the **3 밴드 · 타깃** (Bands · Targets) card, raise the **자동 검출 민감도 → 작은 밴드도 찾기** (Auto-detection sensitivity → Also find small bands) value to find fewer, or lower it to find more. Select any unwanted band and press **Delete**.
+A. Open **▾** next to **밴드 검출 (Auto)** (Detect bands) at the top center, and raise the **작은 밴드도 찾기** (Also find small bands) value to find fewer, or lower it to find more. Select any unwanted band and press **Delete**.
 
 **Q. What is the unit of the area value?**
 A. It is a relative unit that depends on the image and exposure. Interpret it as a comparison within the same image, or as a value relative to a reference sample.

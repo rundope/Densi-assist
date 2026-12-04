@@ -23,12 +23,12 @@ export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }
       )}
       {(tool === 'band' || tool === 'baseline') && (
         <>
-          <Block id="baseline" n={1} title="베이스라인" sub="밴드 밑 바닥선(주황 점선)을 정하는 방법">
-            <BaselineSection gel={gel} project={project} />
-          </Block>
-          <Block id="background" n={2} title="배경 제거" sub="이미지 전체의 얼룩·그늘 (선택) · ① 이미지 준비와 같은 설정"
+          <Block id="background" n={1} title="배경 제거" sub="① 이미지 준비에서 이미 적용한 설정 · 한 번 더 고치고 싶을 때만 조절"
             help={BG_HELP}>
             <BackgroundSection gel={gel} />
+          </Block>
+          <Block id="baseline" n={2} title="베이스라인" sub="밴드 밑 바닥선(주황 점선)을 정하는 방법">
+            <BaselineSection gel={gel} project={project} />
           </Block>
           <Block id="bands" n={3} title="밴드 · 타깃" sub="기울기, 면적, 표 복사">
             <BandsSection gel={gel} data={data} project={project} />
@@ -389,7 +389,6 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
   const an = lane && data ? analyzeLane(gel, lane, data, project.settings.negative) : null;
   const selBand = lane?.bands.find((b) => b.id === ui.selectedBandId) ?? null;
   const [renaming, setRenaming] = useState<string | null>(null);
-  const det = gel.detection;
 
   /** 선택한 밴드와 같은 높이(레인 길이의 4% 이내)의 밴드에 모두 타깃을 지정 */
   const assignTarget = (targetId: string | null) => {
@@ -523,16 +522,6 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
       </div>
       <div className="hint">타깃 지정 방법<Help>밴드를 고른 뒤 타깃을 누르면 같은 높이의 밴드에 한 번에 지정됩니다. 결과 탭에서 타깃별로 모아 봅니다.</Help></div>
 
-      <details className="more" style={{ marginTop: 12 }}>
-        <summary>자동 검출 민감도</summary>
-        <NumberSlider label="작은 밴드도 찾기" unit="% 가장 큰 밴드" min={0.5} max={50} step={0.5} value={det.minProminencePct}
-          help="값이 작을수록 흐린 밴드까지 찾습니다."
-          onChange={(v) => up((g) => { g.detection.minProminencePct = v; }, 'det-prom')} />
-        <NumberSlider label="밴드 경계" unit="% 봉우리 높이" min={0} max={50} step={0.5} value={det.edgePct}
-          help="신호가 이 비율 아래로 떨어지는 곳을 밴드 끝으로 봅니다."
-          onChange={(v) => up((g) => { g.detection.edgePct = v; }, 'det-edge')} />
-      </details>
-
       {project.gels.length > 1 && (
         <div style={{ marginTop: 12 }}>
           <button className="btn sm" onClick={() => copySettingsToAll(gel.id)}><Icon name="copy" size={14} />이 겔의 처리 설정을 모든 겔에 복사</button>
@@ -543,3 +532,27 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
 }
 
 const round = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(7)) : '');
+
+/**
+ * 밴드 자동 검출 민감도. 가운데 도구막대의 "밴드 검출 (Auto)" 옆 ▾ 를 누르면 나온다.
+ * 검출 버튼 바로 옆에 두어, 민감도를 바꾸고 곧바로 다시 검출해 볼 수 있게 한다.
+ */
+export function BandDetectSettings({ gel, onDetect }: { gel: Gel; onDetect: () => void }) {
+  const up = useGelUpdate(gel.id);
+  const det = gel.detection;
+  return (
+    <div className="det-pop">
+      <div className="det-pop-title">밴드 자동 검출 설정</div>
+      <NumberSlider label="작은 밴드도 찾기" unit="% 가장 큰 밴드" min={0.5} max={50} step={0.5} value={det.minProminencePct}
+        help="가장 큰 밴드 높이의 몇 % 이상인 봉우리를 밴드로 볼지 정합니다. 값이 작을수록 흐린 밴드까지 찾고, 클수록 진한 밴드만 찾습니다."
+        onChange={(v) => up((g) => { g.detection.minProminencePct = v; }, 'det-prom')} />
+      <NumberSlider label="밴드 경계" unit="% 봉우리 높이" min={0} max={50} step={0.5} value={det.edgePct}
+        help="봉우리에서 내려오다가 신호가 봉우리 높이의 이 비율 아래로 떨어지는 곳을 밴드의 위·아래 끝으로 봅니다. 값이 작을수록 밴드 구간이 넓어집니다."
+        onChange={(v) => up((g) => { g.detection.edgePct = v; }, 'det-edge')} />
+      <button className="btn primary" style={{ width: '100%', marginTop: 4 }} disabled={!gel.lanes.length} onClick={onDetect}>
+        <Icon name="sparkle" size={15} />이 설정으로 밴드 검출 (Auto)
+      </button>
+      <p className="det-pop-note">다시 검출하면 지금 밴드가 새로 찾은 밴드로 바뀝니다 (Ctrl+Z로 되돌리기).</p>
+    </div>
+  );
+}

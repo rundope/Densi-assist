@@ -478,3 +478,19 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 .btn.tool-btn.primary { box-shadow: 0 2px 6px rgba(10, 124, 255, .3); }
 .btn.tool-btn.danger { border-color: #f1b5b5; background: var(--panel); }
 .btn.tool-btn.danger:not(:disabled):hover { background: var(--err-weak); }
+
+/* 밴드 검출 (Auto) + ▾ 설정: 붙어 있는 버튼 한 쌍. ▾ 쪽은 흰 바탕에 검은 삼각형 */
+.split-btn { display: inline-flex; }
+.split-btn > .btn.tool-btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.split-btn > .btn.tool-btn.caret { border-top-left-radius: 0; border-bottom-left-radius: 0; border: 2px solid var(--accent); border-left-width: 0; background: var(--panel); padding: 0 11px; }
+.split-btn > .btn.tool-btn.caret:hover, .split-btn > .btn.tool-btn.caret.open { background: var(--accent-weak); }
+.caret-tri { font-size: 16px; line-height: 1; color: var(--text); }
+.det-pop { width: 310px; padding: 10px 12px 8px; display: grid; gap: 4px; }
+.det-pop-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.det-pop-note { margin: 4px 0 0; font-size: 12px; color: var(--text-3); }
+/* 메뉴 안의 일반 버튼 모양(.menu button)을 이 설정 창에서는 쓰지 않는다 */
+.menu .det-pop .help-btn { display: inline-grid; width: 15px; padding: 0; border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; }
+.menu .det-pop .help-btn:hover, .menu .det-pop .help-btn.on { border-color: var(--accent); background: var(--accent-weak); }
+.menu .det-pop .btn.primary { display: inline-flex; justify-content: center; height: 34px; padding: 0 10px; border: 1px solid var(--accent); border-radius: 7px; background: var(--accent); color: #fff; font-weight: 700; }
+.menu .det-pop .btn.primary:hover { background: var(--accent); filter: brightness(1.06); }
+.menu .det-pop .btn.primary:disabled { opacity: .45; }
