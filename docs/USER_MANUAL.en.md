@@ -74,7 +74,7 @@ Fastest route: **add images → ② 레인 → 레인 검출 (Auto) → ③ 밴�
 
 | Area | On screen | Description |
 |---|---|---|
-| **A** Tabs | **분석** / **결과** | **Analyze** (measuring) and **Results** (tables, charts, export) |
+| **A** Tabs | **분석** / **결과** | **Analyze** (measuring) and **Results** (results sheet, export) |
 | **B** Project menu | **프로젝트 ▾** | Add images, new project, save/open, demo |
 | **C** Image list | **이미지 N** | Images you added. Click one to open it. Double-click a name to rename it |
 | **D** Step bar | **1 이미지 준비 › 2 레인 › 3 밴드 › 4 결과** | Prepare image › Lane › Band › Results. Click a large step or the blue **다음** (Next) button to move on. The current step is blue, finished steps get a green check, and a **지금 할 일** (To do now) line tells you what to do. Panel H opens that step's items. When you click a card in the left panel, the Spoonbill bubble switches to **what to do in that function** (e.g. "지금: 베이스라인" (Now: Baseline)) and adds "다 됐거나 이 기능을 쓰지 않으면 → 다음" (If you are done or don't use this function → Next). |
@@ -84,7 +84,7 @@ Fastest route: **add images → ② 레인 → 레인 검출 (Auto) → ③ 밴�
 | **H** Settings panel | | Shows only the functions for the current step, each in a **numbered, bordered card**. One card = the range you can adjust for that function. The card you are working in gets a blue border. Click **?** next to a name for an explanation |
 | ↶ ↷ | | Undo / redo (Ctrl+Z / Ctrl+Shift+Z) |
 
-The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **배경 제거** (Background removal) · 2 **베이스라인** (Baseline) · 3 **밴드** (Bands) · 4 **타깃 (선택)** (Targets, optional).
+The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **배경 제거** (Background removal) · 2 **베이스라인** (Baseline) · 3 **밴드** (Bands).
 
 > New to the app? Use **프로젝트 ▾ → 데모 프로젝트 만들기** (Create demo project), or **데모 프로젝트로 둘러보기** (Explore with demo project) on the start screen, to open a project with three sample images.
 
@@ -182,7 +182,7 @@ You can do this right away without switching tools.
 | **샘플 이름** (Sample name) | Type in the table, or use **엑셀에서 붙여넣기** (Paste from Excel) to paste a whole column at once (from the leftmost lane) |
 | **제외** (Exclude) | Checked lanes are left out of the results |
 
-> **Sample names matter.** On the Results tab, **lanes with the same name are grouped**, and the mean and standard deviation are calculated. Lanes from different images are grouped too if their names match.
+> **Always enter sample names.** They appear as-is in the **샘플** (Sample) column of the results sheet and the Excel file. Use the same name for the same sample across images so it is easy to group them in Excel.
 
 ### ② 배경 제거 (Background removal, optional)
 
@@ -202,7 +202,7 @@ Use this only when the **whole** image has strong stains or shading. Usually lea
 
 ## 6. ③ Band — set up bands
 
-Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into four cards: **1 배경 제거** (Background removal) · **2 베이스라인** (Baseline) · **3 밴드** (Bands) · **4 타깃 (선택)** (Targets, optional). (The step's subtitle is **측정 영역 설정** (Set measurement regions).)
+Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into three cards: **1 배경 제거** (Background removal) · **2 베이스라인** (Baseline) · **3 밴드** (Bands). (The step's subtitle is **측정 영역 설정** (Set measurement regions).)
 
 | Button | What it does |
 |---|---|
@@ -242,18 +242,9 @@ Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar 
 
 ### 3 밴드 (Bands, left panel card)
 
-- Band table for the selected lane: **#**, **기울기** (Tilt), **면적** (Area), **% 레인** (% of lane)
-- **선택된 레인 복사** (Copy selected lane): copies the selected lane's table → paste into Excel
+- Band table for the selected lane: **#**, **기울기** (Tilt), **면적** (Area, shown to 3 decimal places), **레인 내 비율** (Share of lane)
+- **선택된 레인 복사** (Copy selected lane): copies the selected lane's table → paste into Excel (full, unrounded values)
 - **레인 전체 복사** (Copy all lanes): copies the bands of every lane in this image at once
-
-### 4 타깃 (선택) (Targets, optional, left panel card)
-
-A **target** is a protein name you attach to bands (e.g. p-ERK, GAPDH). Band areas are measured whether or not you use it. With targets, **④ 결과** (Results) groups lanes with the same sample name and shows the **mean ± SD** per target, plus the **ratio relative to a reference sample (e.g. control = 1)** and a bar chart.
-
-1. Click **+ 타깃** (+ Target) and type a name. To rename, **double-click** the target (also explained by the **?** next to **타깃 (단백질 이름)** (Target, protein name)).
-2. Select a band: click a band on the image, **a peak in the graph below** (anywhere in that band's range), or a row in the 3 Bands table.
-3. Click a target: it is assigned to that band and **the bands at the same height in all lanes**. Use **지정 해제** (Unassign) to remove it.
-4. In ④ Results, choose the **기준 샘플** (Reference sample) to get relative values.
 
 ---
 
@@ -316,32 +307,42 @@ If such parts look wide, first try changing the baseline method or radius rather
 
 Click the **결과** (Results) tab at the top.
 
-### All bands
+### Results sheet
 
-Bands from every image appear in one table: **이미지** (Image), **레인** (Lane), **샘플** (Sample), **밴드** (Band), **타깃** (Target), **기울기** (Tilt), **면적** (Area), **% 레인** (% of lane).
+All bands appear in one table that **looks like an Excel sheet**. One row is one band.
 
-- Click a column heading to sort.
+| Column | Meaning |
+|---|---|
+| **#** | Row number |
+| **이미지** (Image) | The image the band is in (shown only on the "전체" (All) tab) |
+| **레인** (Lane) | Lane number counted from the left |
+| **샘플** (Sample) | Lane name (set in ② Lane) |
+| **밴드** (Band) | Band number in the lane, counted from the top |
+| **면적** (Area) | Area above the baseline = the band value. Shown on screen to **3 decimal places** |
+| **레인 내 비율** (Share of lane) | This band's share when the total band area of the lane is 100% |
+| **기울기** (Tilt) | How slanted the band was drawn (px). 0 = horizontal |
+| **비고** (Notes) | "포화 N px" (Saturated N px) if there are saturated pixels — the value may be lower than the true value |
+
+- **Bands of the same lane share a background color**. A line separates lanes and a double line separates images. From the second row of a lane on, the image, lane and sample are shown in gray.
+- **Sheet tabs** at the bottom: **전체** (All, every image) or one image at a time. The number next to a tab is the band count.
+- Click a column heading to sort (again = reverse, third time = original order).
 - Click a row to jump to that band on the Analyze screen.
-- Saturated bands are marked **포화** (Saturated) — their value may be lower than the true value.
+- The **?** next to the title explains how to read the sheet.
 
 | Button | Result |
 |---|---|
-| **엑셀** (Excel) | An `.xlsx` file. Sheets: per-sample summary (when available), bands (including position, Rf, height, Volume), and **settings** (file information and all analysis settings — a record for reproducing the same results later) |
-| **CSV** | A CSV file that keeps Korean text intact |
-| **표 복사** (Copy table) | Copies to the clipboard → paste straight into Excel |
+| **엑셀 저장** (Save Excel) | An `.xlsx` file (all images). Sheets: bands (including position, Rf, height, Volume) and **설정** (Settings: file information and all analysis settings — a record for reproducing the same results later) |
+| **CSV 저장** (Save CSV) | A CSV file that keeps Korean text intact (all images) |
+| **표 복사** (Copy table) | Copies **the sheet you are looking at** (selected tab and sort order) to the clipboard → paste straight into Excel |
 
-### Per-sample summary (when targets are assigned)
+> **Display and saved values differ.** On screen, areas are rounded to 3 decimal places for readability, but **표 복사, CSV and Excel contain the full, unrounded values**. Do your calculations with the exported values.
 
-- Lanes with the same sample name are combined: **mean ± standard deviation (n = number of lanes)**
-- Choose a **기준 샘플** (Reference sample) to also show **relative values (×)** with the reference = 1 (for example, fold change versus Control)
-- Bar chart: bar = mean, dots = individual lane values, line = standard deviation
-
-### Area and % of lane
+### Area and share of lane
 
 | Value | Meaning |
 |---|---|
 | **면적** (Area) | The area above the baseline: the lane-width average summed from top to bottom |
-| **% 레인** (% of lane) | Share of the total band area in that lane |
+| **레인 내 비율** (Share of lane) | Share of the total band area in that lane (Excel column: 레인 내 비율(%)) |
 | Volume (Excel) | Area × lane width used (px). Corresponds to integrated density |
 
 ---
@@ -448,8 +449,6 @@ A. Press **Ctrl+Z** (or ↶ at the top) to undo. Right after a deletion you can 
 | Profile (프로파일) | The intensity curve measured along a lane from top to bottom |
 | Baseline (베이스라인) | The floor line under the bands in the profile. The area above it is the band value |
 | Area (면적) | The area of a peak above the baseline |
-| % of lane (% 레인) | Share of the total band area within one lane |
+| Share of lane (레인 내 비율) | Share of the total band area within one lane |
 | Saturation (포화) | So strong that it reached the maximum the camera can measure. Measured lower than the true value |
-| Target (타깃) | A protein name attached to bands, used when grouping results |
-| Reference sample (기준 샘플) | The sample set to 1 when calculating relative values (e.g. Control) |
 | Size marker / ladder (사이즈 마커) | A lane of standard bands with known molecular weights |

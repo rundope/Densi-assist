@@ -4,7 +4,7 @@ import { analyzeLane, variantFor, type LaneAnalysis, type ProcessedGel } from '.
 import { downloadBlob, safeName } from '../../state/persist';
 import { useApp } from '../../state/store';
 import { BAND_DEFAULT_COLOR } from '../colors';
-import { fmt, fmtPct, renderToImageData, sourceFor } from '../render';
+import { fmt, fmtArea, fmtPct, renderToImageData, sourceFor } from '../render';
 import { zipSync } from 'fflate';
 
 /**
@@ -69,7 +69,7 @@ export function drawLaneGraph(gel: Gel, lane: Lane, index: number, data: Process
   g.font = `400 20px ${FONT}`;
   g.fillStyle = '#5b6474';
   const spec = lane.baseline ?? gel.baseline;
-  g.fillText(`${gel.name} · 베이스라인: ${BASELINE_MAP[spec.method]?.label ?? spec.method}${lane.bands.length ? ` · 밴드 ${lane.bands.length}개 · 전체 면적 ${fmt(an.totalArea)}` : " · 밴드 없음"}`, L, 90);
+  g.fillText(`${gel.name} · 베이스라인: ${BASELINE_MAP[spec.method]?.label ?? spec.method}${lane.bands.length ? ` · 밴드 ${lane.bands.length}개 · 전체 면적 ${fmtArea(an.totalArea)}` : " · 밴드 없음"}`, L, 90);
 
   // 레인 띠: 레인을 눕혀(위 → 왼쪽) 그래프 x축과 맞춘다
   const src = sourceFor(gel, data);
@@ -139,7 +139,7 @@ export function drawLaneGraph(gel: Gel, lane: Lane, index: number, data: Process
     g.fillStyle = '#5b6474';
     g.font = `400 17px ${FONT}`;
     g.fillText(fmtPct(pct), cx, T + 30);
-    if (m) g.fillText(fmt(m.area), cx, T + 52);
+    if (m) g.fillText(fmtArea(m.area), cx, T + 52);
   });
 
   // 프로파일(검은 선)과 바닥선(주황 점선)
