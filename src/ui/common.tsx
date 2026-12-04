@@ -30,6 +30,7 @@ const PATHS: Record<string, string> = {
   curve: 'M3 20c4 0 6-16 18-16M3 20h18M3 4v16',
   star: 'm12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  filter: 'M3 5h18l-7 8v6l-4 2v-8z',
   eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   rotate: 'M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5',
   flip: 'M12 3v18M8 7 3 12l5 5M16 7l5 5-5 5',
@@ -114,14 +115,16 @@ export function Menu({ button, children, align = 'right' }: { button: (open: boo
     const onDown = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
     const close = () => setOpen(false);
+    // 메뉴 안의 목록을 스크롤할 때는 닫지 않는다 (필터 값 목록 등)
+    const onScroll = (e: Event) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
     window.addEventListener('mousedown', onDown);
     window.addEventListener('keydown', onKey);
     window.addEventListener('resize', close);
     // 가로로 스크롤되는 이미지 띠 안에서도 잘리지 않도록 메뉴는 화면 기준(fixed)으로 띄우고, 스크롤하면 닫는다
-    document.addEventListener('scroll', close, true);
+    document.addEventListener('scroll', onScroll, true);
     return () => {
       window.removeEventListener('mousedown', onDown); window.removeEventListener('keydown', onKey);
-      window.removeEventListener('resize', close); document.removeEventListener('scroll', close, true);
+      window.removeEventListener('resize', close); document.removeEventListener('scroll', onScroll, true);
     };
   }, [open]);
   const toggle = () => {
