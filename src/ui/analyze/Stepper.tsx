@@ -70,7 +70,7 @@ function guideFor(g: GuideState): Guide {
   }
   if (block === 'bands' || g.band != null) {
     return g.band != null
-      ? { topic: `밴드 ${g.band}`, now: '이미지에서 양 끝 동그라미로 기울기를, 위아래 테두리로 범위를 맞추세요. 지우려면 Delete. 이름을 붙이려면 4 타깃에서 타깃을 누르세요.', ready: true }
+      ? { topic: `밴드 ${g.band}`, now: '이미지에서 양 끝 동그라미로 기울기를, 위아래 테두리로 범위를 맞추세요. 지우려면 Delete.', ready: true }
       : { topic: '밴드', now: '이미지·그래프·표에서 밴드를 고르면 기울기·범위를 다듬을 수 있어요. "선택된 레인 복사", "레인 전체 복사"로 엑셀에 바로 붙여넣을 수 있어요.', ready: true };
   }
   return { now: `밴드 ${bands}개를 잡았어요. 아래 그래프에서 밴드 범위와 바닥선을 확인하세요.`, ready: true, tip: GRAPH_TIP };

@@ -152,6 +152,15 @@ export function fmt(v: number | null | undefined, digits = 4): string {
   return Number(v.toPrecision(digits)).toString();
 }
 
+/**
+ * 면적 표시용: 천 단위 쉼표 + 소수점 셋째 자리로 통일 (예: 73,237.412).
+ * 화면 표시 전용이다. 복사·CSV·엑셀에는 반올림하지 않은 전체 값을 내보낸다.
+ */
+export function fmtArea(v: number | null | undefined): string {
+  if (v == null || !Number.isFinite(v)) return '–';
+  return v.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 });
+}
+
 export function fmtPct(v: number | null | undefined) {
   if (v == null || !Number.isFinite(v)) return '–';
   return `${v.toFixed(1)}%`;

@@ -6,17 +6,24 @@ import { downloadBlob, safeName } from '../../state/persist';
 
 const APP_VERSION = '0.3.0';
 
+/**
+ * 밴드 표 (복사·CSV·엑셀 공용).
+ * 값은 반올림하지 않은 전체 자릿수로 내보낸다. 화면만 소수점 셋째 자리로 보여 준다.
+ * 타깃 칸은 타깃이 지정된 밴드가 있을 때만 넣는다 (타깃 기능은 화면에서 숨김).
+ */
 function bandTable(project: Project, rows: BandRow[]) {
   const tn = (id: string | null) => project.targets.find((t) => t.id === id)?.name ?? '';
-  const header = ['이미지', '레인', '샘플', '밴드', '타깃', '기울기(px)', '면적', '% 레인', '위치(px)', 'Rf', '높이', 'Volume', '포화 픽셀'];
+  const withTarget = rows.some((r) => r.targetId && tn(r.targetId));
+  const header = ['이미지', '레인', '샘플', '밴드', ...(withTarget ? ['타깃'] : []), '면적', '레인 내 비율(%)', '기울기(px)', '위치(px)', 'Rf', '높이', 'Volume', '포화 픽셀'];
   const body = rows.map((r) => [
-    r.gelName, r.laneIndex + 1, r.sample, r.bandIndex + 1, tn(r.targetId), r.tilt, round(r.area, 6), round(r.pctLane, 3),
-    Math.round(r.position), round(r.rf, 4), round(r.height, 6), round(r.volume, 6), r.saturatedPixels,
+    r.gelName, r.laneIndex + 1, r.sample, r.bandIndex + 1, ...(withTarget ? [tn(r.targetId)] : []),
+    full(r.area), full(r.pctLane), r.tilt ?? 0, full(r.position), full(r.rf), full(r.height), full(r.volume), r.saturatedPixels,
   ]);
   return [header, ...body];
 }
 
-const round = (v: number, d: number) => (Number.isFinite(v) ? Number(v.toPrecision(d + 2)) : '');
+/** 내보내기 값: 반올림 없음. 숫자가 아니면 빈 칸 */
+const full = (v: number) => (Number.isFinite(v) ? v : '');
 
 export function rowsToTsv(project: Project, rows: BandRow[]) {
   return bandTable(project, rows).map((r) => r.join('\t')).join('\n');
@@ -42,8 +49,8 @@ export function exportXlsx(project: Project, rows: BandRow[], summary: ReturnTyp
     ]];
     for (const c of summary.cells) {
       sum.push([
-        c.sample, tn(c.targetId), round(c.raw.mean, 6), round(c.raw.sd, 6), c.raw.n, c.raw.values.map((v) => round(v, 6)).join('; '),
-        c.relative ? round(c.relative.mean, 6) : '', c.relative ? round(c.relative.sd, 6) : '',
+        c.sample, tn(c.targetId), full(c.raw.mean), full(c.raw.sd), c.raw.n, c.raw.values.map((v) => String(v)).join('; '),
+        c.relative ? full(c.relative.mean) : '', c.relative ? full(c.relative.sd) : '',
       ]);
     }
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sum), '샘플별 요약');

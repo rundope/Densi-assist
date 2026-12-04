@@ -6,7 +6,7 @@ import { newTarget, syncLaneBoxes } from '../../state/project';
 import { findGel, useApp } from '../../state/store';
 import { autoDetectLanes, copyLanesToGel, copySettingsToAll } from '../../state/actions';
 import { copyText, Icon, Menu, NumberSlider, Seg, Help } from '../common';
-import { fmt, fmtPct } from '../render';
+import { fmtArea, fmtPct } from '../render';
 import { BAND_DEFAULT_COLOR } from '../colors';
 
 /** 왼쪽 패널: 지금 단계에 필요한 내용만 보여준다 (① 이미지 준비 / ② 레인 / ③ 밴드) */
@@ -32,10 +32,6 @@ export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }
           </Block>
           <Block id="bands" n={3} title="밴드" sub="선택한 레인의 밴드 · 기울기, 면적, 복사">
             <BandsSection gel={gel} data={data} project={project} />
-          </Block>
-          <Block id="targets" n={4} title="타깃 (선택)" sub="밴드에 단백질 이름을 붙여 결과 탭에서 샘플끼리 비교"
-            help={TARGET_HELP}>
-            <TargetsSection gel={gel} project={project} />
           </Block>
         </>
       )}
@@ -393,16 +389,19 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
 
   const copyTable = async (all: boolean) => {
     if (!data) return;
-    const header = ['레인', '샘플', '밴드', '타깃', '기울기(px)', '면적', '% 레인', 'Volume'];
-    const lines = [header.join('\t')];
     const lanes = all ? gel.lanes : lane ? [lane] : [];
+    // 결과 탭의 표 복사와 같은 열 순서. 타깃 칸은 타깃이 지정된 밴드가 있을 때만(타깃 기능은 숨김)
+    const tn = (id: string | null) => project.targets.find((t) => t.id === id)?.name ?? '';
+    const withTarget = lanes.some((l) => l.bands.some((b) => tn(b.targetId)));
+    const header = ['레인', '샘플', '밴드', ...(withTarget ? ['타깃'] : []), '면적', '레인 내 비율(%)', '기울기(px)', 'Volume'];
+    const lines = [header.join('\t')];
     for (const l of lanes) {
       const a = analyzeLane(gel, l, data, project.settings.negative);
       l.bands.forEach((b, i) => {
         const m = a.measures[i];
         lines.push([
-          gel.lanes.indexOf(l) + 1, l.sample, i + 1, project.targets.find((t) => t.id === b.targetId)?.name ?? '',
-          b.tilt ?? 0, round(m.area), a.totalArea ? round((m.area / a.totalArea) * 100) : 0, round(m.volume),
+          gel.lanes.indexOf(l) + 1, l.sample, i + 1, ...(withTarget ? [tn(b.targetId)] : []),
+          full(m.area), a.totalArea ? full((m.area / a.totalArea) * 100) : 0, b.tilt ?? 0, full(m.volume),
         ].join('\t'));
       });
     }
@@ -421,7 +420,7 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
           </div>
           {lane.bands.length ? (
             <table className="tbl band-table">
-              <thead><tr><th>#</th><th className="num" title="밴드가 비스듬한 정도 (왼쪽 끝과 오른쪽 끝의 높이 차, px)">기울기</th><th className="num">면적</th><th className="num">% 레인</th></tr></thead>
+              <thead><tr><th>#</th><th className="num" title="밴드가 비스듬한 정도 (왼쪽 끝과 오른쪽 끝의 높이 차, px)">기울기</th><th className="num">면적</th><th className="num" title="그 레인의 모든 밴드 면적 합 = 100%">레인 내 비율</th></tr></thead>
               <tbody>
                 {lane.bands.map((b, i) => {
                   const m = an.measures[i];
@@ -437,8 +436,8 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
                             up((g) => { const bb = g.lanes.find((l) => l.id === lane.id)?.bands.find((q) => q.id === b.id); if (bb) bb.tilt = v; }, `tilt-${b.id}`);
                           }} />
                       </td>
-                      <td className="num big" title={`Volume ${fmt(m.volume)}`}>
-                        {fmt(m.area)}
+                      <td className="num big" title={`Volume ${fmtArea(m.volume)}`}>
+                        {fmtArea(m.area)}
                         {m.saturatedPixels > 0 && <span className="badge warn" style={{ marginLeft: 4 }} title={`포화 픽셀 ${m.saturatedPixels}`}>포화</span>}
                       </td>
                       <td className="num big">{fmtPct(an.totalArea ? (m.area / an.totalArea) * 100 : 0)}</td>
@@ -469,7 +468,8 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
   );
 }
 
-const round = (v: number) => (Number.isFinite(v) ? Number(v.toPrecision(7)) : '');
+/** 복사용 값: 반올림하지 않은 전체 자릿수 (화면 표시만 소수점 셋째 자리) */
+const full = (v: number) => (Number.isFinite(v) ? v : '');
 
 /**
  * 밴드 자동 검출 민감도. 가운데 도구막대의 "밴드 검출 (Auto)" 옆 ▾ 를 누르면 나온다.
@@ -495,7 +495,8 @@ export function BandDetectSettings({ gel, onDetect }: { gel: Gel; onDetect: () =
   );
 }
 
-const TARGET_HELP = (
+/** 4 타깃 (선택) 설명. 타깃 카드는 2026-12-04 사용자 요청으로 숨김(코드는 다시 켤 때를 위해 남김) */
+export const TARGET_HELP = (
   <>
     <p style={{ margin: '0 0 6px' }}><b>타깃</b>은 밴드에 붙이는 단백질 이름입니다 (예: p-ERK, GAPDH). 쓰지 않아도 밴드 면적은 그대로 측정됩니다.</p>
     <p style={{ margin: '0 0 6px' }}>타깃을 붙이면 <b>④ 결과</b>에서 같은 샘플 이름끼리 묶어 타깃별 <b>평균 ± 표준편차</b>를 보여 주고, <b>기준 샘플(예: control)을 1로 둔 상대값(ratio)</b>과 막대그래프를 그립니다.</p>
@@ -504,7 +505,7 @@ const TARGET_HELP = (
 );
 
 /** 4 타깃 (선택): 밴드에 단백질 이름을 붙인다. 결과 탭의 샘플별 요약·상대값에 쓰인다 */
-function TargetsSection({ gel, project }: { gel: Gel; project: Project }) {
+export function TargetsSection({ gel, project }: { gel: Gel; project: Project }) {
   const up = useGelUpdate(gel.id);
   const update = useApp((s) => s.update);
   const ui = useApp((s) => s.ui);
