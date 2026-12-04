@@ -307,35 +307,52 @@ If such parts look wide, first try changing the baseline method or radius rather
 
 Click the **결과** (Results) tab at the top.
 
-### Results sheet
+### Results screen (image on the left, sheet on the right)
 
-All bands appear in one table that **looks like an Excel sheet**. One row is one band.
+**Each image has its own sheet.** Switch images with the **sheet tabs** at the bottom (the number next to a tab = band count).
+
+- **Left**: the image with its lanes (numbered) and bands drawn on it. Bands of the rows selected in the sheet are highlighted **in blue**; bands hidden by a filter are faded. **Click a band on the image** to select its row (the area cell) in the sheet. The selected band's lane, sample and area appear below, and **분석 화면에서 열기** (Open in Analyze) takes you to that band to edit it.
+- **Right sheet**: one row is one band.
 
 | Column | Meaning |
 |---|---|
 | **#** | Row number |
-| **이미지** (Image) | The image the band is in (shown only on the "전체" (All) tab) |
 | **레인** (Lane) | Lane number counted from the left |
 | **샘플** (Sample) | Lane name (set in ② Lane) |
 | **밴드** (Band) | Band number in the lane, counted from the top |
 | **면적** (Area) | Area above the baseline = the band value. Shown on screen to **3 decimal places** |
 | **레인 내 비율** (Share of lane) | This band's share when the total band area of the lane is 100% |
-| **기울기** (Tilt) | How slanted the band was drawn (px). 0 = horizontal |
 | **비고** (Notes) | "포화 N px" (Saturated N px) if there are saturated pixels — the value may be lower than the true value |
 
-- **Bands of the same lane share a background color**. A line separates lanes and a double line separates images. From the second row of a lane on, the image, lane and sample are shown in gray.
-- **Sheet tabs** at the bottom: **전체** (All, every image) or one image at a time. The number next to a tab is the band count.
-- Click a column heading to sort (again = reverse, third time = original order).
-- Click a row to jump to that band on the Analyze screen.
-- The **?** next to the title explains how to read the sheet.
+Bands of the same lane share a background color; from the second row of a lane on, the lane and sample are shown in gray. Tilt is not shown in the sheet; it is included only in Excel/CSV.
+
+**Selecting cells (like Excel)**
+
+| Action | Result |
+|---|---|
+| Click or **drag** over cells | Select one or more cells |
+| **Shift+click**, **Shift+arrow keys** | Extend the selection |
+| Arrow keys, Enter, Tab | Move the selected cell |
+| Click or drag **row numbers (#)** | Whole rows |
+| Click a **column heading** | Whole column (the column name is copied too) |
+| **#** at the top left, or **Ctrl+A** | The whole sheet |
+| **Ctrl+C** | Copy the selected cells → paste into Excel (unrounded values) |
+
+When cells are selected, the bar below shows the **selection size, count of numbers, sum and average** (area and share cells only).
+
+**Sort and filter**: click **▾** next to a column heading.
+- Sort: smallest → largest / largest → smallest (or alphabetical). "정렬 해제" (Clear sort) restores the original order.
+- Lane, sample, band, notes: show only the values **checked in the list** (searchable).
+- Area, share of lane: filter by **at least / at most** values.
+- A filtered column shows a blue funnel instead of ▾. **필터 모두 해제** (Clear all filters) at the top removes them all. Filters and sorting are remembered per sheet (image).
 
 | Button | Result |
 |---|---|
-| **엑셀 저장** (Save Excel) | An `.xlsx` file (all images). Sheets: bands (including position, Rf, height, Volume) and **설정** (Settings: file information and all analysis settings — a record for reproducing the same results later) |
+| **엑셀 저장** (Save Excel) | An `.xlsx` file (all images). Sheets: bands (including tilt, position, Rf, height, Volume) and **설정** (Settings: file information and all analysis settings — a record for reproducing the same results later) |
 | **CSV 저장** (Save CSV) | A CSV file that keeps Korean text intact (all images) |
-| **표 복사** (Copy table) | Copies **the sheet you are looking at** (selected tab and sort order) to the clipboard → paste straight into Excel |
+| **표 복사** (Copy table) | Copies **the rows visible in this sheet** (filters and sort applied) with all columns |
 
-> **Display and saved values differ.** On screen, areas are rounded to 3 decimal places for readability, but **표 복사, CSV and Excel contain the full, unrounded values**. Do your calculations with the exported values.
+> **Display and saved values differ.** On screen, areas are rounded to 3 decimal places for readability, but **Ctrl+C, 표 복사, CSV and Excel contain the full, unrounded values**. Do your calculations with the copied or exported values.
 
 ### Area and share of lane
 
