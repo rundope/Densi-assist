@@ -9,7 +9,7 @@ interface Step { key: Tool | 'results'; title: string; sub: string; next: string
 const STEPS: Step[] = [
   { key: 'select', title: '이미지 준비', sub: '밴드 색·보정 확인', next: '레인 잡기' },
   { key: 'lane', title: '레인', sub: '세로 줄 잡기', next: '밴드 잡기' },
-  { key: 'band', title: '밴드', sub: '띠 잡기', next: '결과 보기' },
+  { key: 'band', title: '밴드', sub: '측정 영역 설정', next: '결과 보기' },
   { key: 'results', title: '결과', sub: '표·엑셀 내보내기', next: '' },
 ];
 
@@ -53,7 +53,7 @@ function guideFor(g: GuideState): Guide {
       : { now: '이미지 위를 클릭하거나 끌어서 레인을 그리세요. "레인 검출 (Auto)"로 자동으로 잡을 수도 있어요 (놓치는 레인이 있을 수 있음).', ready: false };
   }
   if (!bands) {
-    return { now: '가운데 위의 "밴드 검출 (Auto)"을 누르세요. 직접 그리려면 레인 안을 위아래로 끌거나, 아래 그래프를 좌우로 끄세요.', ready: false };
+    return { now: '가운데 위의 "밴드 검출 (Auto)"을 누르세요 (옆의 ▾에서 민감도 조절). 직접 그리려면 레인 안을 위아래로 끌거나, 아래 그래프를 좌우로 끄세요.', ready: false };
   }
   if (block === 'baseline') {
     return g.manual
@@ -61,7 +61,7 @@ function guideFor(g: GuideState): Guide {
       : { topic: '베이스라인', now: '아래 그래프에서 바닥선(주황 점선)이 밴드 밑을 매끄럽게 지나는지 보세요. 방법·반경을 바꾸면 면적이 바로 다시 계산돼요.', ready: true };
   }
   if (block === 'background') {
-    return { topic: '배경 제거', now: g.bgOn ? '배경을 바꾸면 그래프와 면적이 바로 다시 계산돼요. 바닥선이 밴드 밑을 지나고 흐린 밴드가 깎이지 않았는지 확인하세요.' : '배경 제거는 선택 사항이에요. 그래프의 바닥이 크게 기울거나 얼룩이 있을 때만 켜 보세요.', ready: true };
+    return { topic: '배경 제거', now: '배경 제거는 ① 이미지 준비에서 이미 적용했어요. 밴드와 그래프를 보고 한 번 더 고치고 싶을 때만 조절하세요. ' + (g.bgOn ? '바꾸면 그래프와 면적이 바로 다시 계산돼요. 흐린 밴드가 깎이지 않았는지 확인하세요.' : '지금은 사용 안 함이에요. 그래프 바닥이 크게 기울거나 얼룩이 있을 때만 켜 보세요.'), ready: true };
   }
   if (block === 'bands' || g.band != null) {
     return g.band != null

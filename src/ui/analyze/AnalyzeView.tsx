@@ -7,7 +7,7 @@ import { findGel, useActiveGel, useApp } from '../../state/store';
 import { Icon, Menu, pickFiles } from '../common';
 import { thumbnailUrl } from '../render';
 import { ImageView } from './ImageView';
-import { Inspector } from './Inspector';
+import { BandDetectSettings, Inspector } from './Inspector';
 import { PrepareView } from './PrepareView';
 import { ProfilePanel } from './ProfilePanel';
 import { Stepper } from './Stepper';
@@ -18,6 +18,11 @@ export function AnalyzeView() {
   const gel = useActiveGel();
   const ui = useApp((s) => s.ui);
   const { status, data } = useGelStatus(gel);
+  const detectBands = () => {
+    if (!gel) return;
+    useApp.getState().setUi({ activeBlock: null });
+    detectBandsAction(gel.id, 'all');
+  };
 
   return (
     <div className="analyze">
@@ -47,9 +52,19 @@ export function AnalyzeView() {
                   <span className="tool-mode" title="레인 안에서 위아래로 드래그하거나 아래 그래프에서 좌우로 드래그해 밴드를 그립니다. 그린 밴드는 바로 끌어서 옮길 수 있습니다">
                     <Icon name="band" size={16} /><b>밴드 그리기</b><small>레인 안을 위아래로 끌기</small>
                   </span>
-                  <button className="btn tool-btn primary" disabled={!gel.lanes.length} onClick={() => { useApp.getState().setUi({ activeBlock: null }); detectBandsAction(gel.id, 'all'); }} title="모든 레인에서 밴드를 자동으로 찾습니다">
-                    <Icon name="sparkle" size={16} />밴드 검출 (Auto)
-                  </button>
+                  <Menu align="left" button={(open, toggle) => (
+                    <span className="split-btn">
+                      <button className="btn tool-btn primary" disabled={!gel.lanes.length} onClick={detectBands} title="모든 레인에서 밴드를 자동으로 찾습니다">
+                        <Icon name="sparkle" size={16} />밴드 검출 (Auto)
+                      </button>
+                      <button className={`btn tool-btn caret ${open ? 'open' : ''}`} onClick={toggle} aria-expanded={open}
+                        aria-label="밴드 자동 검출 설정 (작은 밴드도 찾기, 밴드 경계)" title="자동 검출 설정: 작은 밴드도 찾기, 밴드 경계">
+                        <span className="caret-tri" aria-hidden>▾</span>
+                      </button>
+                    </span>
+                  )}>
+                    {(close) => <BandDetectSettings gel={gel} onDetect={() => { close(); detectBands(); }} />}
+                  </Menu>
                 </div>
               )}
               <div className="spacer" />
