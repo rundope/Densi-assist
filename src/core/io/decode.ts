@@ -1,5 +1,6 @@
 import { fromArrayBuffer } from 'geotiff';
 import { decode as decodePng } from 'fast-png';
+import { tr } from '../../i18n';
 
 /** 디코딩 결과. RGB면 채널 3개를 보관해 회색 변환 방식을 나중에 바꿀 수 있게 한다. */
 export interface DecodedImage {
@@ -53,7 +54,7 @@ async function decodeTiff(buffer: ArrayBuffer, page: number): Promise<DecodedIma
     // 팔레트 이미지: 색상표를 통해 RGB로 풀어낸다 (ColorMap은 16-bit, R…G…B 순서)
     const map = (await fd.loadValue('ColorMap')) as ArrayLike<number> | undefined;
     const idx = rasters[0];
-    if (!map) throw new Error('팔레트 TIFF의 ColorMap을 읽을 수 없습니다.');
+    if (!map) throw new Error(tr('팔레트 TIFF의 ColorMap을 읽을 수 없습니다.'));
     const size = map.length / 3;
     channels = [new Float32Array(n), new Float32Array(n), new Float32Array(n)];
     for (let i = 0; i < n; i++) {
@@ -62,7 +63,7 @@ async function decodeTiff(buffer: ArrayBuffer, page: number): Promise<DecodedIma
       channels[1][i] = map[k + size] / 257;
       channels[2][i] = map[k + 2 * size] / 257;
     }
-    warnings.push('팔레트(인덱스 컬러) TIFF입니다. 정량용 원본인지 확인하세요.');
+    warnings.push(tr('팔레트(인덱스 컬러) TIFF입니다. 정량용 원본인지 확인하세요.'));
     return { width, height, bitDepth: 8, maxValue: 255, channels, pageCount, page, format: 'tiff', lossy: false, warnings };
   }
 
@@ -81,7 +82,7 @@ async function decodeTiff(buffer: ArrayBuffer, page: number): Promise<DecodedIma
     bitDepth = 32;
     maxValue = 0;
     for (const ch of channels) for (let i = 0; i < n; i++) if (ch[i] > maxValue && Number.isFinite(ch[i])) maxValue = ch[i];
-    warnings.push('32-bit 이미지입니다. 포화 판정은 이미지 최댓값 기준으로 합니다.');
+    warnings.push(tr('32-bit 이미지입니다. 포화 판정은 이미지 최댓값 기준으로 합니다.'));
   } else if (bps <= 8) {
     bitDepth = 8;
     maxValue = (1 << bps) - 1;
@@ -98,9 +99,9 @@ async function decodeTiff(buffer: ArrayBuffer, page: number): Promise<DecodedIma
     // 12/14-bit 데이터가 16-bit 컨테이너에 담긴 경우 안내
     let m = 0;
     for (let i = 0; i < n; i++) if (channels[0][i] > m) m = channels[0][i];
-    if (m > 0 && m <= 4095) warnings.push('실제 값이 12-bit 범위(≤4095)입니다. 포화 기준을 확인하세요.');
+    if (m > 0 && m <= 4095) warnings.push(tr('실제 값이 12-bit 범위(≤4095)입니다. 포화 기준을 확인하세요.'));
   }
-  if (pageCount > 1) warnings.push(`멀티페이지 TIFF (${pageCount}페이지) 중 ${page + 1}페이지를 불러왔습니다.`);
+  if (pageCount > 1) warnings.push(tr('멀티페이지 TIFF ({n}페이지) 중 {p}페이지를 불러왔습니다.', { n: pageCount, p: page + 1 }));
 
   return { width, height, bitDepth, maxValue, channels, pageCount, page, format: 'tiff', lossy: false, warnings };
 }
@@ -142,7 +143,7 @@ async function decodeBrowser(buffer: ArrayBuffer, format: DecodedImage['format']
   const { width, height } = bitmap;
   const canvas = new OffscreenCanvas(width, height);
   const ctx = canvas.getContext('2d');
-  if (!ctx) throw new Error('캔버스를 만들 수 없습니다.');
+  if (!ctx) throw new Error(tr('캔버스를 만들 수 없습니다.'));
   ctx.drawImage(bitmap, 0, 0);
   const rgba = ctx.getImageData(0, 0, width, height).data;
   const n = width * height;
@@ -156,7 +157,7 @@ async function decodeBrowser(buffer: ArrayBuffer, format: DecodedImage['format']
   }
   const warnings: string[] = [];
   const lossy = format === 'jpeg';
-  if (lossy) warnings.push('JPG는 손실 압축이라 픽셀 값이 바뀌어 있습니다. 가능하면 이미저의 원본 TIFF를 사용하세요.');
+  if (lossy) warnings.push(tr('JPG는 손실 압축이라 픽셀 값이 바뀌어 있습니다. 가능하면 이미저의 원본 TIFF를 사용하세요.'));
   return {
     width, height, bitDepth: 8, maxValue: 255,
     channels: isGray ? [r] : [r, g, b],

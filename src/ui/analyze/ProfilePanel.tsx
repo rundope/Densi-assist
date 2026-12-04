@@ -8,6 +8,7 @@ import { newBand } from '../../state/project';
 import { findGel, useApp } from '../../state/store';
 import { renderToImageData, sourceFor, fmt, fmtPct } from '../render';
 import { Icon, useElementSize } from '../common';
+import { tr } from '../../i18n';
 
 const PAD = { l: 56, r: 12, t: 10, b: 22 };
 
@@ -50,42 +51,42 @@ export function ProfilePanel({ gel, data }: { gel: Gel; data: ProcessedGel | nul
 
   return (
     <div className="profile-panel" style={{ height: ui.profileHeight }}>
-      <div className="resize-handle" onPointerDown={onResize} onPointerMove={onResizeMove} title="드래그해 높이 조절" />
+      <div className="resize-handle" onPointerDown={onResize} onPointerMove={onResizeMove} title={tr('드래그해 높이 조절')} />
       <div className="profile-head">
         <div className="btn-row" style={{ gap: 2 }}>
-          <button className="btn sm icon" onClick={() => step(-1)} title="이전 레인 (←)"><Icon name="left" size={14} /></button>
-          <button className="btn sm icon" onClick={() => step(1)} title="다음 레인 (→)"><Icon name="right" size={14} /></button>
+          <button className="btn sm icon" onClick={() => step(-1)} title={tr('이전 레인 (←)')}><Icon name="left" size={14} /></button>
+          <button className="btn sm icon" onClick={() => step(1)} title={tr('다음 레인 (→)')}><Icon name="right" size={14} /></button>
         </div>
         {lane ? (
           <>
-            <b style={{ whiteSpace: 'nowrap' }}>레인 {laneIdx + 1}</b>
-            <input type="text" value={lane.sample} placeholder="샘플 이름" style={{ width: 140 }}
+            <b style={{ whiteSpace: 'nowrap' }}>{tr('레인 {n}', { n: laneIdx + 1 })}</b>
+            <input type="text" value={lane.sample} placeholder={tr('샘플 이름')} style={{ width: 140 }}
               onChange={(e) => update((d) => { const l = findGel(d, gel.id)?.lanes.find((x) => x.id === lane.id); if (l) l.sample = e.target.value; }, `sample-${lane.id}`)} />
-            <span className="badge accent" title="베이스라인 방법">{def.label}{lane.baseline ? ' · 레인 개별' : ''}</span>
+            <span className="badge accent" title={tr('베이스라인 방법')}>{def.label}{lane.baseline ? tr(' · 레인 개별') : ''}</span>
           </>
         ) : (
-          <span className="hint">레인을 선택하면 프로파일이 표시됩니다.</span>
+          <span className="hint">{tr('레인을 선택하면 프로파일이 표시됩니다.')}</span>
         )}
         <div className="spacer" />
         {lane && !ui.showAllLanes && spec.method === 'manual' && (
-          <span className="hint">동그라미 끌기: 시작·끝점과 바닥 높이 · 우클릭: 자동으로</span>
+          <span className="hint">{tr('동그라미 끌기: 시작·끝점과 바닥 높이 · 우클릭: 자동으로')}</span>
         )}
         {/* 그래프 보기 전환: 한 레인씩 자세히 / 모든 레인을 한눈에. 눈에 잘 띄게 크게 */}
-        <div className="graph-mode" role="tablist" aria-label="그래프 보기">
-          <span className="graph-mode-label">그래프 보기</span>
+        <div className="graph-mode" role="tablist" aria-label={tr('그래프 보기')}>
+          <span className="graph-mode-label">{tr('그래프 보기')}</span>
           <button role="tab" aria-selected={!ui.showAllLanes} className={!ui.showAllLanes ? 'on' : ''} onClick={() => setUi({ showAllLanes: false })}
-            title="선택한 레인 하나의 프로파일을 크게 봅니다 (← → 로 레인 넘기기)">
-            <Icon name="single" size={15} />선택 레인
+            title={tr('선택한 레인 하나의 프로파일을 크게 봅니다 (← → 로 레인 넘기기)')}>
+            <Icon name="single" size={15} />{tr('선택 레인')}
           </button>
           <button role="tab" aria-selected={ui.showAllLanes} className={ui.showAllLanes ? 'on' : ''} onClick={() => setUi({ showAllLanes: true })}
-            title="모든 레인의 프로파일과 밴드를 한눈에 나란히 비교합니다">
-            <Icon name="grid" size={15} />전체 레인 비교
+            title={tr('모든 레인의 프로파일과 밴드를 한눈에 나란히 비교합니다')}>
+            <Icon name="grid" size={15} />{tr('전체 레인 비교')}
           </button>
         </div>
         <button className="btn sm export-graphs" disabled={!data || !gel.lanes.length || busy}
           onClick={async () => { if (!data) return; setBusy(true); try { await exportLaneGraphs(gel, data); } finally { setBusy(false); } }}
-          title="모든 레인의 그래프를 레인마다 PNG 이미지 한 장씩 저장합니다. 폴더를 고르면 그 폴더에 저장합니다">
-          <Icon name="download" size={14} />{busy ? '저장 중…' : `그래프 이미지 저장 (${gel.lanes.length}장)`}
+          title={tr('모든 레인의 그래프를 레인마다 PNG 이미지 한 장씩 저장합니다. 폴더를 고르면 그 폴더에 저장합니다')}>
+          <Icon name="download" size={14} />{busy ? tr('저장 중…') : tr('그래프 이미지 저장 ({n}장)', { n: gel.lanes.length })}
         </button>
       </div>
       <div className="profile-body">
@@ -314,7 +315,7 @@ function ProfileChart({ gel, lane, an }: { gel: Gel; lane: Lane; an: LaneAnalysi
                 {bi + 1}{t ? ` ${t.name}` : ''}
               </text>
               <text x={(sx(b.start) + sx(b.end)) / 2} y={PAD.t + 24} textAnchor="middle">{fmtPct(pct)}</text>
-              {m.saturatedPixels > 0 && <text x={(sx(b.start) + sx(b.end)) / 2} y={PAD.t + 37} textAnchor="middle" style={{ fill: 'var(--err)', fontWeight: 700 }}>포화</text>}
+              {m.saturatedPixels > 0 && <text x={(sx(b.start) + sx(b.end)) / 2} y={PAD.t + 37} textAnchor="middle" style={{ fill: 'var(--err)', fontWeight: 700 }}>{tr('포화')}</text>}
             </g>
           );
         })}
@@ -331,7 +332,7 @@ function ProfileChart({ gel, lane, an }: { gel: Gel; lane: Lane; an: LaneAnalysi
               cx={sx(i)} cy={sy(base[i])} r={manual ? 6 : 3.5}
               className={manual ? 'anchor active' : 'anchor'} stroke={c}
               pointerEvents={manual ? 'all' : 'none'}>
-              {manual && <title>끌어서 시작·끝 위치와 바닥 높이를 정합니다 · 오른쪽 클릭: 자동 높이로</title>}
+              {manual && <title>{tr('끌어서 시작·끝 위치와 바닥 높이를 정합니다 · 오른쪽 클릭: 자동 높이로')}</title>}
             </circle>
           );
         }))}
@@ -351,7 +352,7 @@ function ProfileChart({ gel, lane, an }: { gel: Gel; lane: Lane; an: LaneAnalysi
       </svg>
       {hv && (
         <div className="hud-chip" style={{ position: 'absolute', right: 14, top: 6, pointerEvents: 'none' }}>
-          위치 {hv.i} · 프로파일 {fmt(hv.y)} · 베이스라인 {fmt(hv.b)} · 신호 {fmt(hv.y - hv.b)}
+          {tr('위치 {i} · 프로파일 {y} · 베이스라인 {b} · 신호 {s}', { i: hv.i, y: fmt(hv.y), b: fmt(hv.b), s: fmt(hv.y - hv.b) })}
         </div>
       )}
     </div>
@@ -379,7 +380,7 @@ function SmallMultiples({ gel, data }: { gel: Gel; data: ProcessedGel | null }) 
         for (let k = 0; k < n; k += step) { py += `${py ? 'L' : 'M'}${sx(k).toFixed(1)},${sy(y[k]).toFixed(1)}`; pb += `${pb ? 'L' : 'M'}${sx(k).toFixed(1)},${sy(b[k]).toFixed(1)}`; }
         return (
           <div key={lane.id} className={`mini ${lane.id === ui.selectedLaneId ? 'active' : ''}`} onClick={() => setUi({ selectedLaneId: lane.id, showAllLanes: false })}>
-            <div className="t"><span>{i + 1}. {lane.sample || '—'}</span><span>{lane.bands.length}밴드{lane.baseline ? ' · 개별' : ''}</span></div>
+            <div className="t"><span>{i + 1}. {lane.sample || '—'}</span><span>{tr('밴드 {n}개', { n: lane.bands.length })}{lane.baseline ? tr(' · 개별') : ''}</span></div>
             <svg width="100%" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ display: 'block', height: H }}>
               {lane.bands.map((band) => {
                 const c = targets.find((t) => t.id === band.targetId)?.color ?? BAND_DEFAULT_COLOR;

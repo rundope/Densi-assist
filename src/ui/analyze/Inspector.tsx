@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { BASELINES, BASELINE_MAP, GROUP_LABELS, VISIBLE_BASELINES, cloneSpec, makeSpec, type BaselineGroup } from '../../core/baseline/registry';
+import { BASELINES, BASELINE_MAP, GROUP_LABELS, UNIT_LANE_PCT, VISIBLE_BASELINES, cloneSpec, makeSpec, type BaselineGroup } from '../../core/baseline/registry';
 import type { Background2DMethod, BaselineMethod, BaselineSpec, Gel, Polarity, Project } from '../../core/types';
 import { analyzeLane, type ProcessedGel } from '../../engine/engine';
 import { newTarget, syncLaneBoxes } from '../../state/project';
@@ -8,6 +8,8 @@ import { autoDetectLanes, copyLanesToGel, copySettingsToAll } from '../../state/
 import { copyText, Icon, Menu, NumberSlider, Seg, Help } from '../common';
 import { fmtArea, fmtPct } from '../render';
 import { BAND_DEFAULT_COLOR } from '../colors';
+import { tr } from '../../i18n';
+import { Rich } from '../Rich';
 
 /** 왼쪽 패널: 지금 단계에 필요한 내용만 보여준다 (① 이미지 준비 / ② 레인 / ③ 밴드) */
 export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }) {
@@ -17,20 +19,20 @@ export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }
     <aside className="inspector">
       {tool === 'select' && <PrepareSettings gel={gel} />}
       {tool === 'lane' && (
-        <Block id="lanes" title="레인" sub="이미지에서 시료 한 줄 = 레인 하나" big>
+        <Block id="lanes" title={tr('레인')} sub={tr('이미지에서 시료 한 줄 = 레인 하나')} big>
           <LanesSection gel={gel} project={project} />
         </Block>
       )}
       {(tool === 'band' || tool === 'baseline') && (
         <>
-          <Block id="background" n={1} title="배경 제거" sub="① 이미지 준비에서 이미 적용한 설정 · 한 번 더 고치고 싶을 때만 조절"
+          <Block id="background" n={1} title={tr('배경 제거')} sub={tr('① 이미지 준비에서 이미 적용한 설정 · 한 번 더 고치고 싶을 때만 조절')}
             help={BG_HELP}>
             <BackgroundSection gel={gel} />
           </Block>
-          <Block id="baseline" n={2} title="베이스라인" sub="밴드 밑 바닥선(주황 점선)을 정하는 방법">
+          <Block id="baseline" n={2} title={tr('베이스라인')} sub={tr('밴드 밑 바닥선(주황 점선)을 정하는 방법')}>
             <BaselineSection gel={gel} project={project} />
           </Block>
-          <Block id="bands" n={3} title="밴드" sub="선택한 레인의 밴드 · 기울기, 면적, 복사">
+          <Block id="bands" n={3} title={tr('밴드')} sub={tr('선택한 레인의 밴드 · 기울기, 면적, 복사')}>
             <BandsSection gel={gel} data={data} project={project} />
           </Block>
         </>
@@ -76,9 +78,9 @@ function useGelUpdate(gelId: string) {
 // ---------------- ① 이미지 준비 ----------------
 
 const POLARITY_CHOICES: { value: Polarity; title: string; sub: string }[] = [
-  { value: 'dark-bands', title: '어두운 밴드', sub: '밝은 배경에 어두운 띠 (쿠마시·은염색·대부분의 화학발광)' },
-  { value: 'light-bands', title: '밝은 밴드', sub: '어두운 배경에 밝은 띠 (형광)' },
-  { value: 'dark-bands-od', title: '어두운 밴드 (OD 변환)', sub: '필름·투과광 스캔에서 흡광도로 계산' },
+  { value: 'dark-bands', title: tr('어두운 밴드'), sub: tr('밝은 배경에 어두운 띠 (쿠마시·은염색·대부분의 화학발광)') },
+  { value: 'light-bands', title: tr('밝은 밴드'), sub: tr('어두운 배경에 밝은 띠 (형광)') },
+  { value: 'dark-bands-od', title: tr('어두운 밴드 (OD 변환)'), sub: tr('필름·투과광 스캔에서 흡광도로 계산') },
 ];
 
 /** ① 이미지 준비 단계의 설정: 밴드 색, 이미지 보정, 배경 제거를 한 화면에 모아서 보여준다 */
@@ -88,9 +90,9 @@ function PrepareSettings({ gel }: { gel: Gel }) {
   const d = gel.display;
   return (
     <>
-      <Block id="polarity" n={1} title="밴드 색" sub="이미지에서 밴드가 어떻게 보이나요?"
-        help="측정에서 어느 쪽을 신호로 볼지 정합니다. 화면의 이미지는 바뀌지 않고, 아래 그래프와 측정값에 반영됩니다. 이미지에서 밴드가 어두우면 '어두운 밴드'를 고르세요.">
-        <div className="choice-list" role="radiogroup" aria-label="밴드 색">
+      <Block id="polarity" n={1} title={tr('밴드 색')} sub={tr('이미지에서 밴드가 어떻게 보이나요?')}
+        help={tr('측정에서 어느 쪽을 신호로 볼지 정합니다. 화면의 이미지는 바뀌지 않고, 아래 그래프와 측정값에 반영됩니다. 이미지에서 밴드가 어두우면 "어두운 밴드"를 고르세요.')}>
+        <div className="choice-list" role="radiogroup" aria-label={tr('밴드 색')}>
           {POLARITY_CHOICES.map((c) => (
             <button key={c.value} role="radio" aria-checked={p.polarity === c.value} className={`choice ${p.polarity === c.value ? 'on' : ''}`}
               onClick={() => up((g) => { g.preprocess.polarity = c.value; })}>
@@ -101,42 +103,42 @@ function PrepareSettings({ gel }: { gel: Gel }) {
         </div>
       </Block>
 
-      <Block id="correction" n={2} title="이미지 보정" sub="오른쪽 &quot;보정 후&quot; 이미지에 바로 반영됩니다">
+      <Block id="correction" n={2} title={tr('이미지 보정')} sub={tr('오른쪽 "보정 후" 이미지에 바로 반영됩니다')}>
         {gel.isRGB && (
           <div className="field">
-            <div className="label"><span>컬러 → 흑백<Help>컬러 이미지를 흑백으로 바꾸는 방법입니다. 이미지가 이미 흑백(색 없음)이면 무엇을 골라도 결과가 같습니다.</Help></span></div>
+            <div className="label"><span>{tr('컬러 → 흑백')}<Help>{tr('컬러 이미지를 흑백으로 바꾸는 방법입니다. 이미지가 이미 흑백(색 없음)이면 무엇을 골라도 결과가 같습니다.')}</Help></span></div>
             <Seg value={p.grayMode} onChange={(v) => up((g) => { g.preprocess.grayMode = v as Gel['preprocess']['grayMode']; })}
-              options={[{ value: 'luminance', label: '밝기', title: '밝기 (기본)' }, { value: 'mean', label: '평균', title: 'RGB 평균' },
-                { value: 'red', label: '빨강' }, { value: 'green', label: '초록' }, { value: 'blue', label: '파랑' }]} />
+              options={[{ value: 'luminance', label: tr('밝기'), title: tr('밝기 (기본)') }, { value: 'mean', label: tr('평균'), title: tr('RGB 평균') },
+                { value: 'red', label: tr('빨강') }, { value: 'green', label: tr('초록') }, { value: 'blue', label: tr('파랑') }]} />
           </div>
         )}
-        <NumberSlider label="기울기 보정" help="사진이 살짝 기울어 찍혔을 때 바로잡습니다. 측정에 반영됩니다." unit="도" min={-10} max={10} step={0.1} value={p.rotateFine}
+        <NumberSlider label={tr('기울기 보정')} help={tr('사진이 살짝 기울어 찍혔을 때 바로잡습니다. 측정에 반영됩니다.')} unit={tr('도')} min={-10} max={10} step={0.1} value={p.rotateFine}
           onChange={(v) => up((g) => { g.preprocess.rotateFine = v; }, 'rotateFine')} />
-        <NumberSlider label="감마 (밝기 조절)" min={0.1} max={4} step={0.05} value={d.gamma}
-          help="화면 밝기 곡선을 바꿉니다. 1이 원래 밝기이고, 1보다 크면 어두운 곳이 밝아집니다. 측정에도 적용하면 밴드 사이 비율이 실제와 달라질 수 있어 감마가 1이 아닐 때 결과에 표시가 남습니다."
-          extra={<label className="label-extra" title="켜면 감마를 측정에도 사용합니다"><input type="checkbox" checked={d.applyToData} onChange={(e) => up((g) => { g.display.applyToData = e.target.checked; })} />측정에도 적용</label>}
+        <NumberSlider label={tr('감마 (밝기 조절)')} min={0.1} max={4} step={0.05} value={d.gamma}
+          help={tr('화면 밝기 곡선을 바꿉니다. 1이 원래 밝기이고, 1보다 크면 어두운 곳이 밝아집니다. 측정에도 적용하면 밴드 사이 비율이 실제와 달라질 수 있어 감마가 1이 아닐 때 결과에 표시가 남습니다.')}
+          extra={<label className="label-extra" title={tr('켜면 감마를 측정에도 사용합니다')}><input type="checkbox" checked={d.applyToData} onChange={(e) => up((g) => { g.display.applyToData = e.target.checked; })} />{tr('측정에도 적용')}</label>}
           onChange={(v) => up((g) => { g.display.gamma = v; }, 'gamma')} />
-        <NumberSlider label="부드럽게 (노이즈 제거)" unit="px" min={0} max={3} step={0.1} value={d.smooth ?? 0}
-          help="점무늬·잡음을 줄입니다(가우시안 블러). 측정에도 적용하면 부드러워진 이미지에서 밴드를 읽습니다. 값이 클수록 가는 밴드가 퍼질 수 있으니 필요한 만큼만 쓰세요."
-          extra={<label className="label-extra" title="켜면 부드럽게 한 이미지에서 측정합니다"><input type="checkbox" checked={d.smoothApply ?? true} onChange={(e) => up((g) => { g.display.smoothApply = e.target.checked; })} />측정에도 적용</label>}
+        <NumberSlider label={tr('부드럽게 (노이즈 제거)')} unit="px" min={0} max={3} step={0.1} value={d.smooth ?? 0}
+          help={tr('점무늬·잡음을 줄입니다(가우시안 블러). 측정에도 적용하면 부드러워진 이미지에서 밴드를 읽습니다. 값이 클수록 가는 밴드가 퍼질 수 있으니 필요한 만큼만 쓰세요.')}
+          extra={<label className="label-extra" title={tr('켜면 부드럽게 한 이미지에서 측정합니다')}><input type="checkbox" checked={d.smoothApply ?? true} onChange={(e) => up((g) => { g.display.smoothApply = e.target.checked; })} />{tr('측정에도 적용')}</label>}
           onChange={(v) => up((g) => { g.display.smooth = v; }, 'smooth')} />
       </Block>
 
-      <Block id="background" n={3} title="배경 제거" sub="이미지 전체의 얼룩·그늘 (선택)" help={BG_HELP}>
+      <Block id="background" n={3} title={tr('배경 제거')} sub={tr('이미지 전체의 얼룩·그늘 (선택)')} help={BG_HELP}>
         <BackgroundSection gel={gel} />
       </Block>
     </>
   );
 }
 
-const BG_HELP = '이미지 전체의 얼룩·그늘을 지웁니다. 보통은 꺼 두고 ③ 밴드 단계의 베이스라인만 써도 충분합니다. 롤링볼·파라볼로이드는 배경을 0으로 맞추고, 상수 빼기는 배경 값 하나를 빼며, 얼룩만 고르게는 전체 밝기를 유지한 채 얼룩만 고릅니다. 강도로 얼마나 뺄지 조절할 수 있습니다. ① 이미지 준비와 ③ 밴드 단계에서 같은 설정을 바꿉니다.';
+const BG_HELP = tr('이미지 전체의 얼룩·그늘을 지웁니다. 보통은 꺼 두고 ③ 밴드 단계의 베이스라인만 써도 충분합니다. 롤링볼·파라볼로이드는 배경을 0으로 맞추고, 상수 빼기는 배경 값 하나를 빼며, 얼룩만 고르게는 전체 밝기를 유지한 채 얼룩만 고릅니다. 강도로 얼마나 뺄지 조절할 수 있습니다. ① 이미지 준비와 ③ 밴드 단계에서 같은 설정을 바꿉니다.');
 
 const BG_METHODS: { value: Background2DMethod; label: string; sub: string }[] = [
-  { value: 'none', label: '사용 안 함', sub: '배경을 건드리지 않습니다.' },
-  { value: 'rolling-ball', label: '롤링볼', sub: '배경 전체를 0으로 맞춥니다 (ImageJ 방식).' },
-  { value: 'paraboloid', label: '파라볼로이드', sub: '완만하게 휘는 배경에 알맞습니다 (ImageJ 방식).' },
-  { value: 'constant', label: '상수 빼기', sub: '이미지의 배경 값 하나를 통째로 뺍니다.' },
-  { value: 'flatten', label: '얼룩만 고르게', sub: '밝기 얼룩만 고르게 하고 전체 밝기는 유지합니다.' },
+  { value: 'none', label: tr('사용 안 함'), sub: tr('배경을 건드리지 않습니다.') },
+  { value: 'rolling-ball', label: tr('롤링볼'), sub: tr('배경 전체를 0으로 맞춥니다 (ImageJ 방식).') },
+  { value: 'paraboloid', label: tr('파라볼로이드'), sub: tr('완만하게 휘는 배경에 알맞습니다 (ImageJ 방식).') },
+  { value: 'constant', label: tr('상수 빼기'), sub: tr('이미지의 배경 값 하나를 통째로 뺍니다.') },
+  { value: 'flatten', label: tr('얼룩만 고르게'), sub: tr('밝기 얼룩만 고르게 하고 전체 밝기는 유지합니다.') },
 ];
 
 function BackgroundSection({ gel }: { gel: Gel }) {
@@ -145,7 +147,7 @@ function BackgroundSection({ gel }: { gel: Gel }) {
   const cur = BG_METHODS.find((m) => m.value === b.method) ?? BG_METHODS[0];
   return (
     <>
-      <div className="chips" role="radiogroup" aria-label="배경 제거 방법">
+      <div className="chips" role="radiogroup" aria-label={tr('배경 제거 방법')}>
         {BG_METHODS.map((m) => (
           <button key={m.value} role="radio" aria-checked={b.method === m.value} className={`chip ${b.method === m.value ? 'on' : ''}`}
             onClick={() => up((g) => { g.background.method = m.value; })}>{m.label}</button>
@@ -155,20 +157,20 @@ function BackgroundSection({ gel }: { gel: Gel }) {
       {b.method !== 'none' && (
         <>
           {b.method === 'constant' ? (
-            <NumberSlider label="기준 위치" unit="%" min={0} max={50} step={1} value={b.constantPct ?? 10}
-              help="신호가 낮은 쪽(배경에 해당) 몇 %의 값을 배경으로 볼지 정합니다. 밴드가 이미지를 많이 차지하면 낮게, 배경이 넓으면 높게 잡으세요."
+            <NumberSlider label={tr('기준 위치')} unit="%" min={0} max={50} step={1} value={b.constantPct ?? 10}
+              help={tr('신호가 낮은 쪽(배경에 해당) 몇 %의 값을 배경으로 볼지 정합니다. 밴드가 이미지를 많이 차지하면 낮게, 배경이 넓으면 높게 잡으세요.')}
               onChange={(v) => up((g) => { g.background.constantPct = Math.round(v); }, 'bgConst')} />
           ) : (
-            <NumberSlider label="반경" unit="px" min={2} max={400} step={1} value={b.radius}
-              help="가장 두꺼운 밴드보다 크게 잡으세요."
+            <NumberSlider label={tr('반경')} unit="px" min={2} max={400} step={1} value={b.radius}
+              help={tr('가장 두꺼운 밴드보다 크게 잡으세요.')}
               onChange={(v) => up((g) => { g.background.radius = Math.round(v); }, 'bgRadius')} />
           )}
-          <NumberSlider label="강도" unit="%" min={0} max={100} step={5} value={b.strength ?? 100}
-            help="추정한 배경을 얼마나 뺄지 정합니다. 100%는 모두 빼고, 낮추면 일부만 빼서 약하게 제거합니다."
+          <NumberSlider label={tr('강도')} unit="%" min={0} max={100} step={5} value={b.strength ?? 100}
+            help={tr('추정한 배경을 얼마나 뺄지 정합니다. 100%는 모두 빼고, 낮추면 일부만 빼서 약하게 제거합니다.')}
             onChange={(v) => up((g) => { g.background.strength = Math.round(v); }, 'bgStrength')} />
           {b.method !== 'constant' && (
-            <label className="check"><input type="checkbox" checked={b.presmooth} onChange={(e) => up((g) => { g.background.presmooth = e.target.checked; })} />잡티 무시
-              <Help>배경을 계산하기 전에 이미지를 3×3 픽셀씩 살짝 뭉개서, 작은 먼지·잡음 점 때문에 배경이 잘못 낮게 잡히지 않게 합니다(ImageJ는 켜는 것이 기본이지만, 이 앱은 기본으로 꺼 둡니다). 단, 잡음이 많은 이미지(8-bit 캡처·파워포인트 복사본 등)에서는 배경을 너무 높게 잡아 <b>흐린 밴드를 깎을 수 있습니다</b>. 켜고 끈 상태로 결과를 비교해 보세요.</Help></label>
+            <label className="check"><input type="checkbox" checked={b.presmooth} onChange={(e) => up((g) => { g.background.presmooth = e.target.checked; })} />{tr('잡티 무시')}
+              <Help><Rich text={tr('배경을 계산하기 전에 이미지를 3×3 픽셀씩 살짝 뭉개서, 작은 먼지·잡음 점 때문에 배경이 잘못 낮게 잡히지 않게 합니다(기본은 꺼짐). 단, 잡음이 많은 이미지(8-bit 캡처·파워포인트 복사본 등)에서는 배경을 너무 높게 잡아 **흐린 밴드를 깎을 수 있습니다**. 켜고 끈 상태로 결과를 비교해 보세요.')} /></Help></label>
           )}
         </>
       )}
@@ -190,18 +192,18 @@ function LanesSection({ gel, project }: { gel: Gel; project: Project }) {
   const howTo = (
     <ol className="howto">
       <li>
-        <b>레인 잡기</b>
-        <span>직접: 이미지 위를 <em>끌어서</em> 그리거나, 레인 자리를 <em>클릭</em>하면 같은 크기로 추가됩니다</span>
-        <span>자동: <button className="btn sm primary" onClick={() => autoDetectLanes(gel.id)}><Icon name="wand" size={13} />레인 검출 (Auto)</button></span>
-        <span className="howto-note">자동은 레인을 놓칠 수 있어요. 빠진 레인은 클릭하거나 끌어서 직접 그려 주세요.</span>
+        <b>{tr('레인 잡기')}</b>
+        <span><Rich text={tr('직접: 이미지 위를 **끌어서** 그리거나, 레인 자리를 **클릭**하면 같은 크기로 추가됩니다')} /></span>
+        <span>{tr('자동:')} <button className="btn sm primary" onClick={() => autoDetectLanes(gel.id)}><Icon name="wand" size={13} />{tr('레인 검출 (Auto)')}</button></span>
+        <span className="howto-note">{tr('자동은 레인을 놓칠 수 있어요. 빠진 레인은 클릭하거나 끌어서 직접 그려 주세요.')}</span>
       </li>
       <li>
-        <b>위치·폭 맞추기</b>
-        <span>레인을 끌면 이동, 테두리를 끌면 크기 조절</span>
+        <b>{tr('위치·폭 맞추기')}</b>
+        <span>{tr('레인을 끌면 이동, 테두리를 끌면 크기 조절')}</span>
       </li>
       <li>
-        <b>샘플 이름 적기</b>
-        <span>아래 표에 적거나 엑셀에서 붙여넣기</span>
+        <b>{tr('샘플 이름 적기')}</b>
+        <span>{tr('아래 표에 적거나 엑셀에서 붙여넣기')}</span>
       </li>
     </ol>
   );
@@ -212,7 +214,7 @@ function LanesSection({ gel, project }: { gel: Gel; project: Project }) {
       {howTo}
       {ref && (
         <>
-          <NumberSlider label="레인 폭" unit="px" min={4} max={Math.max(40, Math.round(gel.sourceWidth / 3))} step={1} value={Math.round(ref.width)}
+          <NumberSlider label={tr('레인 폭')} unit="px" min={4} max={Math.max(40, Math.round(gel.sourceWidth / 3))} step={1} value={Math.round(ref.width)}
             onChange={(v) => up((g) => {
               const r = g.lanes.find((l) => l.id === ref.id);
               if (!r) return;
@@ -223,56 +225,56 @@ function LanesSection({ gel, project }: { gel: Gel; project: Project }) {
             setUi({ syncLaneSize: e.target.checked });
             // 켜는 순간 선택한 레인(없으면 첫 레인)에 크기를 맞춘다
             if (e.target.checked) up((g) => { const r = g.lanes.find((l) => l.id === ref.id); if (r) syncLaneBoxes(g.lanes, r); }, 'laneSync');
-          }} />모든 레인 크기를 같게</label>
+          }} />{tr('모든 레인 크기를 같게')}</label>
         </>
       )}
-      <NumberSlider label="양옆 가장자리 제외" unit="% 폭" min={0} max={40} step={1} value={gel.profile.edgeTrimPct}
-        help="밴드 양끝의 번짐을 빼고 가운데만 잽니다 (점선 안쪽)."
+      <NumberSlider label={tr('양옆 가장자리 제외')} unit={tr('% 폭')} min={0} max={40} step={1} value={gel.profile.edgeTrimPct}
+        help={tr('밴드 양끝의 번짐을 빼고 가운데만 잽니다 (점선 안쪽).')}
         onChange={(v) => up((g) => { g.profile.edgeTrimPct = v; }, 'trim')} />
       <div className="field">
-        <div className="label"><span>레인 폭 방향 값 합치기<Help>{gel.profile.aggregate === 'mean'
-          ? '평균: 가로 한 줄의 픽셀 값을 평균합니다. 일반적으로 이걸 씁니다.'
-          : '중앙값: 가로 한 줄에서 가운데 값을 씁니다. 먼지·반점처럼 튀는 픽셀에 덜 흔들립니다.'}</Help></span></div>
+        <div className="label"><span>{tr('레인 폭 방향 값 합치기')}<Help>{gel.profile.aggregate === 'mean'
+          ? tr('평균: 가로 한 줄의 픽셀 값을 평균합니다. 일반적으로 이걸 씁니다.')
+          : tr('중앙값: 가로 한 줄에서 가운데 값을 씁니다. 먼지·반점처럼 튀는 픽셀에 덜 흔들립니다.')}</Help></span></div>
         <Seg value={gel.profile.aggregate} onChange={(v) => up((g) => { g.profile.aggregate = v; })}
-          options={[{ value: 'mean', label: '평균' }, { value: 'median', label: '중앙값' }]} />
+          options={[{ value: 'mean', label: tr('평균') }, { value: 'median', label: tr('중앙값') }]} />
       </div>
 
       <div className="subhead" style={{ display: 'flex', alignItems: 'center' }}>
-        <span style={{ flex: 1 }}>샘플 이름</span>
-        <button className="btn ghost sm" onClick={() => setPasteOpen((o) => !o)} title="엑셀에서 한 열을 복사해 붙여넣기">엑셀에서 붙여넣기</button>
+        <span style={{ flex: 1 }}>{tr('샘플 이름')}</span>
+        <button className="btn ghost sm" onClick={() => setPasteOpen((o) => !o)} title={tr('엑셀에서 한 열을 복사해 붙여넣기')}>{tr('엑셀에서 붙여넣기')}</button>
       </div>
       {pasteOpen && (
         <div className="field">
-          <textarea rows={4} placeholder={'샘플 이름 열을 복사해 붙여넣으세요.\n왼쪽 레인부터 차례로 채웁니다.'} value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
+          <textarea rows={4} placeholder={tr('샘플 이름 열을 복사해 붙여넣으세요.\n왼쪽 레인부터 차례로 채웁니다.')} value={pasteText} onChange={(e) => setPasteText(e.target.value)} />
           <div className="btn-row">
             <button className="btn sm primary" onClick={() => {
               const names = pasteText.split(/\r?\n|\t/).map((s) => s.trim()).filter(Boolean);
               up((g) => { g.lanes.forEach((l, i) => { if (names[i] != null) l.sample = names[i]; }); });
               setPasteOpen(false); setPasteText('');
-            }}>적용</button>
+            }}>{tr('적용')}</button>
           </div>
         </div>
       )}
       <table className="tbl">
-        <thead><tr><th>#</th><th>샘플</th><th title="분석에서 제외">제외</th><th /></tr></thead>
+        <thead><tr><th>#</th><th>{tr('샘플')}</th><th title={tr('분석에서 제외')}>{tr('제외')}</th><th /></tr></thead>
         <tbody>
           {gel.lanes.map((l, i) => (
             <tr key={l.id} className={l.id === ui.selectedLaneId ? 'sel' : ''} onClick={() => setUi({ selectedLaneId: l.id, selectedBandId: null })}>
               <td className="num">{i + 1}</td>
               <td><input type="text" value={l.sample} onChange={(e) => up((g) => { const x = g.lanes.find((q) => q.id === l.id); if (x) x.sample = e.target.value; }, `sample-${l.id}`)} /></td>
               <td><input type="checkbox" checked={l.excluded} onChange={(e) => up((g) => { const x = g.lanes.find((q) => q.id === l.id); if (x) x.excluded = e.target.checked; })} /></td>
-              <td><button className="btn ghost sm icon" title="레인 삭제" onClick={(e) => { e.stopPropagation(); up((g) => { g.lanes = g.lanes.filter((q) => q.id !== l.id); }); }}><Icon name="trash" size={13} /></button></td>
+              <td><button className="btn ghost sm icon" title={tr('레인 삭제')} onClick={(e) => { e.stopPropagation(); up((g) => { g.lanes = g.lanes.filter((q) => q.id !== l.id); }); }}><Icon name="trash" size={13} /></button></td>
             </tr>
           ))}
         </tbody>
       </table>
-      <div className="hint" style={{ marginTop: 6 }}>같은 샘플 이름은 다른 겔에 있어도 결과에서 하나로 묶입니다.</div>
+      <div className="hint" style={{ marginTop: 6 }}>{tr('같은 샘플 이름은 다른 이미지에 있어도 같은 샘플로 봅니다.')}</div>
 
       {others.length > 0 && (
         <div style={{ marginTop: 10 }}>
-          <Menu align="left" button={(_, t) => <button className="btn sm" onClick={t}><Icon name="copy" size={14} />레인 배치를 다른 겔로 복사</button>}>
+          <Menu align="left" button={(_, t) => <button className="btn sm" onClick={t}><Icon name="copy" size={14} />{tr('레인 배치를 다른 이미지로 복사')}</button>}>
             {(close) => others.map((g) => (
-              <button key={g.id} onClick={() => { copyLanesToGel(gel.id, g.id); close(); }}>{g.name} <span className="hint">({g.lanes.length}개 → 덮어쓰기)</span></button>
+              <button key={g.id} onClick={() => { copyLanesToGel(gel.id, g.id); close(); }}>{g.name} <span className="hint">{tr('({n}개 → 덮어쓰기)', { n: g.lanes.length })}</span></button>
             ))}
           </Menu>
         </div>
@@ -309,12 +311,12 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
   return (
     <>
       <div className="field">
-        <div className="label"><span>방법<Help>
+        <div className="label"><span>{tr('방법')}<Help>
           <p style={{ margin: '0 0 6px' }}><b>{def.label}</b>: {def.summary}</p>
-          <p style={{ margin: '0 0 6px' }}><b>이럴 때:</b> {def.when}</p>
-          {def.caution && <p style={{ margin: '0 0 6px' }}><b>주의:</b> {def.caution}</p>}
-          {spec.method === 'manual' && <p style={{ margin: '0 0 6px' }}>그래프에서 각 밴드 양 끝의 동그라미를 끌어 시작·끝 위치와 바닥 높이를 정하고, 오른쪽 클릭하면 그 점은 자동(골짜기)으로 돌아갑니다.</p>}
-          <p style={{ margin: 0, color: 'var(--text-3)' }}>바닥선(주황 점선) 위의 넓이가 밴드 값이 됩니다. 이 이미지의 모든 레인에 같은 방법을 씁니다.</p>
+          <p style={{ margin: '0 0 6px' }}><b>{tr('이럴 때:')}</b> {def.when}</p>
+          {def.caution && <p style={{ margin: '0 0 6px' }}><b>{tr('주의:')}</b> {def.caution}</p>}
+          {spec.method === 'manual' && <p style={{ margin: '0 0 6px' }}>{tr('그래프에서 각 밴드 양 끝의 동그라미를 끌어 시작·끝 위치와 바닥 높이를 정하고, 오른쪽 클릭하면 그 점은 자동(골짜기)으로 돌아갑니다.')}</p>}
+          <p style={{ margin: 0, color: 'var(--text-3)' }}>{tr('바닥선(주황 점선) 위의 넓이가 밴드 값이 됩니다. 이 이미지의 모든 레인에 같은 방법을 씁니다.')}</p>
         </Help></span></div>
         <select value={spec.method} onChange={(e) => {
           const m = e.target.value as BaselineMethod;
@@ -343,8 +345,8 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
             </div>
           );
         }
-        const isPct = pd.unit?.includes('레인 길이');
-        const unit = isPct && laneLen > 0 ? `% 레인 길이 ≈ ${Math.round((v / 100) * laneLen)} px` : pd.unit;
+        const isPct = pd.unit === UNIT_LANE_PCT;
+        const unit = isPct && laneLen > 0 ? tr('% 레인 길이 ≈ {px} px', { px: Math.round((v / 100) * laneLen) }) : pd.unit;
         return (
           <NumberSlider key={pd.key} label={pd.label} unit={unit} min={pd.min} max={pd.max} step={pd.step} value={v} help={pd.hint}
             onChange={(nv) => setSpec((s) => ({ ...s, params: { ...s.params, [pd.key]: nv } }), `bl-${pd.key}`)} />
@@ -352,25 +354,25 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
       })}
 
       {overrides > 0 && (
-        <div className="hint">예전에 레인 {overrides}개를 따로 설정해 두었습니다. 위 설정을 바꾸면 모든 레인이 이 설정으로 합쳐집니다. <a href="#" onClick={(e) => { e.preventDefault(); up((g) => { for (const l of g.lanes) l.baseline = null; }); }}>지금 합치기</a></div>
+        <div className="hint">{tr('예전에 레인 {n}개를 따로 설정해 두었습니다. 위 설정을 바꾸면 모든 레인이 이 설정으로 합쳐집니다.', { n: overrides })} <a href="#" onClick={(e) => { e.preventDefault(); up((g) => { for (const l of g.lanes) l.baseline = null; }); }}>{tr('지금 합치기')}</a></div>
       )}
       <div className="field" style={{ marginTop: 6 }}>
-        <div className="label"><span>바닥선이 그래프보다 높은 곳<Help>
-          <p style={{ margin: '0 0 6px' }}>바닥선(주황 점선)이 프로파일(검은 선)보다 <b>위에</b> 올라간 구간은 "신호 − 바닥선"이 음수가 됩니다. 보통 잡음이나, 바닥선이 밴드 사이 골짜기를 너무 높게 잡았을 때 생깁니다.</p>
-          <p style={{ margin: '0 0 6px' }}><b>0으로 계산 (권장)</b>: 그 구간을 0으로 보고 면적에 더하지 않습니다.</p>
-          <p style={{ margin: '0 0 6px' }}><b>빼서 계산</b>: 음수를 그대로 더해 면적이 그만큼 줄어듭니다. 잡음이 위아래로 고르게 섞인 경우 평균적으로 더 정확할 수 있습니다.</p>
-          <p style={{ margin: 0 }}>이런 구간이 넓게 보이면 이 설정보다 먼저 베이스라인 방법이나 반경을 바꿔 보세요.</p>
+        <div className="label"><span>{tr('바닥선이 그래프보다 높은 곳')}<Help>
+          <p style={{ margin: '0 0 6px' }}><Rich text={tr('바닥선(주황 점선)이 프로파일(검은 선)보다 **위에** 올라간 구간은 "신호 − 바닥선"이 음수가 됩니다. 보통 잡음이나, 바닥선이 밴드 사이 골짜기를 너무 높게 잡았을 때 생깁니다.')} /></p>
+          <p style={{ margin: '0 0 6px' }}><Rich text={tr('**0으로 계산 (권장)**: 그 구간을 0으로 보고 면적에 더하지 않습니다.')} /></p>
+          <p style={{ margin: '0 0 6px' }}><Rich text={tr('**빼서 계산**: 음수를 그대로 더해 면적이 그만큼 줄어듭니다. 잡음이 위아래로 고르게 섞인 경우 평균적으로 더 정확할 수 있습니다.')} /></p>
+          <p style={{ margin: 0 }}>{tr('이런 구간이 넓게 보이면 이 설정보다 먼저 베이스라인 방법이나 반경을 바꿔 보세요.')}</p>
         </Help></span></div>
         <Seg value={project.settings.negative} onChange={(v) => update((d) => { d.settings.negative = v; })}
-          options={[{ value: 'clip', label: '0으로 계산 (권장)' }, { value: 'allow', label: '빼서 계산' }]} />
+          options={[{ value: 'clip', label: tr('0으로 계산 (권장)') }, { value: 'allow', label: tr('빼서 계산') }]} />
       </div>
       {project.gels.length > 1 && (
         <div className="btn-row">
           <button className="btn sm" onClick={() => {
             const sp = cloneSpec(spec);
             update((d) => { for (const g of d.gels) { g.baseline = cloneSpec(sp); for (const l of g.lanes) l.baseline = null; } });
-            toast({ kind: 'success', text: `모든 이미지에 "${def.label}"을(를) 적용했습니다.`, action: { label: '되돌리기', run: () => useApp.getState().undo() } });
-          }}>모든 이미지에 같은 베이스라인</button>
+            toast({ kind: 'success', text: tr('모든 이미지에 "{name}"을(를) 적용했습니다.', { name: def.label }), action: { label: tr('되돌리기'), run: () => useApp.getState().undo() } });
+          }}>{tr('모든 이미지에 같은 베이스라인')}</button>
         </div>
       )}
     </>
@@ -393,7 +395,7 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
     // 결과 탭의 표 복사와 같은 열 순서. 타깃 칸은 타깃이 지정된 밴드가 있을 때만(타깃 기능은 숨김)
     const tn = (id: string | null) => project.targets.find((t) => t.id === id)?.name ?? '';
     const withTarget = lanes.some((l) => l.bands.some((b) => tn(b.targetId)));
-    const header = ['레인', '샘플', '밴드', ...(withTarget ? ['타깃'] : []), '면적', '레인 내 비율(%)', '기울기(px)', 'Volume'];
+    const header = [tr('레인@col'), tr('샘플'), tr('밴드@col'), ...(withTarget ? [tr('타깃')] : []), tr('면적'), tr('레인 내 비율(%)'), tr('기울기(px)'), 'Volume'];
     const lines = [header.join('\t')];
     for (const l of lanes) {
       const a = analyzeLane(gel, l, data, project.settings.negative);
@@ -407,8 +409,8 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
     }
     const ok = await copyText(lines.join('\n'));
     toast(ok
-      ? { kind: 'success', text: `${all ? '모든 레인의' : '선택된 레인의'} 밴드 ${lines.length - 1}개를 복사했습니다. 엑셀에 붙여넣으세요.` }
-      : { kind: 'error', text: '브라우저가 복사를 막았습니다. 결과 탭의 엑셀 내보내기를 이용하세요.' });
+      ? { kind: 'success', text: all ? tr('모든 레인의 밴드 {n}개를 복사했습니다. 엑셀에 붙여넣으세요.', { n: lines.length - 1 }) : tr('선택된 레인의 밴드 {n}개를 복사했습니다. 엑셀에 붙여넣으세요.', { n: lines.length - 1 }) }
+      : { kind: 'error', text: tr('브라우저가 복사를 막았습니다. 결과 탭의 엑셀 내보내기를 이용하세요.') });
   };
 
   return (
@@ -416,11 +418,11 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
       {lane && an ? (
         <>
           <div className="subhead" style={{ display: 'flex', alignItems: 'center', marginTop: 0 }}>
-            <span style={{ flex: 1 }}>레인 {gel.lanes.indexOf(lane) + 1} · {lane.sample || '샘플 이름 없음'}</span>
+            <span style={{ flex: 1 }}>{tr('레인 {n}', { n: gel.lanes.indexOf(lane) + 1 })} · {lane.sample || tr('샘플 이름 없음')}</span>
           </div>
           {lane.bands.length ? (
             <table className="tbl band-table">
-              <thead><tr><th>#</th><th className="num" title="밴드가 비스듬한 정도 (왼쪽 끝과 오른쪽 끝의 높이 차, px)">기울기</th><th className="num">면적</th><th className="num" title="그 레인의 모든 밴드 면적 합 = 100%">레인 내 비율</th></tr></thead>
+              <thead><tr><th>#</th><th className="num" title={tr('밴드가 비스듬한 정도 (왼쪽 끝과 오른쪽 끝의 높이 차, px)')}>{tr('기울기')}</th><th className="num">{tr('면적')}</th><th className="num" title={tr('그 레인의 모든 밴드 면적 합 = 100%')}>{tr('레인 내 비율@short')}</th></tr></thead>
               <tbody>
                 {lane.bands.map((b, i) => {
                   const m = an.measures[i];
@@ -438,7 +440,7 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
                       </td>
                       <td className="num big" title={`Volume ${fmtArea(m.volume)}`}>
                         {fmtArea(m.area)}
-                        {m.saturatedPixels > 0 && <span className="badge warn" style={{ marginLeft: 4 }} title={`포화 픽셀 ${m.saturatedPixels}`}>포화</span>}
+                        {m.saturatedPixels > 0 && <span className="badge warn" style={{ marginLeft: 4 }} title={tr('포화 픽셀 {n}', { n: m.saturatedPixels })}>{tr('포화')}</span>}
                       </td>
                       <td className="num big">{fmtPct(an.totalArea ? (m.area / an.totalArea) * 100 : 0)}</td>
                     </tr>
@@ -447,21 +449,21 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
               </tbody>
             </table>
           ) : (
-            <div className="hint">밴드가 없습니다. 위쪽의 <b>밴드 검출 (Auto)</b>을 누르거나, 레인 안에서 위아래로 끌어 밴드를 그리세요.</div>
+            <div className="hint"><Rich text={tr('밴드가 없습니다. 위쪽의 **밴드 검출 (Auto)**을 누르거나, 레인 안에서 위아래로 끌어 밴드를 그리세요.')} /></div>
           )}
           <div className="btn-row" style={{ marginTop: 8 }}>
-            <button className="btn sm primary" disabled={!lane.bands.length} onClick={() => copyTable(false)} title="선택한 레인의 밴드 표를 엑셀에 붙여넣을 수 있게 복사"><Icon name="copy" size={14} />선택된 레인 복사</button>
-            <button className="btn sm" onClick={() => copyTable(true)} title="이 이미지의 모든 레인 밴드를 한 번에 복사"><Icon name="table" size={14} />레인 전체 복사</button>
+            <button className="btn sm primary" disabled={!lane.bands.length} onClick={() => copyTable(false)} title={tr('선택한 레인의 밴드 표를 엑셀에 붙여넣을 수 있게 복사')}><Icon name="copy" size={14} />{tr('선택된 레인 복사')}</button>
+            <button className="btn sm" onClick={() => copyTable(true)} title={tr('이 이미지의 모든 레인 밴드를 한 번에 복사')}><Icon name="table" size={14} />{tr('레인 전체 복사')}</button>
           </div>
         </>
       ) : (
-        <div className="hint">레인을 고르면 그 레인의 밴드가 표시됩니다.</div>
+        <div className="hint">{tr('레인을 고르면 그 레인의 밴드가 표시됩니다.')}</div>
       )}
 
 
       {project.gels.length > 1 && (
         <div style={{ marginTop: 12 }}>
-          <button className="btn sm" onClick={() => copySettingsToAll(gel.id)}><Icon name="copy" size={14} />이 겔의 처리 설정을 모든 겔에 복사</button>
+          <button className="btn sm" onClick={() => copySettingsToAll(gel.id)}><Icon name="copy" size={14} />{tr('이 이미지의 처리 설정을 모든 이미지에 복사')}</button>
         </div>
       )}
     </>
@@ -480,21 +482,22 @@ export function BandDetectSettings({ gel, onDetect }: { gel: Gel; onDetect: () =
   const det = gel.detection;
   return (
     <div className="det-pop">
-      <div className="det-pop-title">밴드 자동 검출 설정</div>
-      <NumberSlider label="작은 밴드도 찾기" unit="% 가장 큰 밴드" min={0.5} max={50} step={0.5} value={det.minProminencePct}
-        help="가장 큰 밴드 높이의 몇 % 이상인 봉우리를 밴드로 볼지 정합니다. 값이 작을수록 흐린 밴드까지 찾고, 클수록 진한 밴드만 찾습니다."
+      <div className="det-pop-title">{tr('밴드 자동 검출 설정')}</div>
+      <NumberSlider label={tr('작은 밴드도 찾기')} unit={tr('% 가장 큰 밴드')} min={0.5} max={50} step={0.5} value={det.minProminencePct}
+        help={tr('가장 큰 밴드 높이의 몇 % 이상인 봉우리를 밴드로 볼지 정합니다. 값이 작을수록 흐린 밴드까지 찾고, 클수록 진한 밴드만 찾습니다.')}
         onChange={(v) => up((g) => { g.detection.minProminencePct = v; }, 'det-prom')} />
-      <NumberSlider label="밴드 경계" unit="% 봉우리 높이" min={0} max={50} step={0.5} value={det.edgePct}
-        help="봉우리에서 내려오다가 신호가 봉우리 높이의 이 비율 아래로 떨어지는 곳을 밴드의 위·아래 끝으로 봅니다. 값이 작을수록 밴드 구간이 넓어집니다."
+      <NumberSlider label={tr('밴드 경계')} unit={tr('% 봉우리 높이')} min={0} max={50} step={0.5} value={det.edgePct}
+        help={tr('봉우리에서 내려오다가 신호가 봉우리 높이의 이 비율 아래로 떨어지는 곳을 밴드의 위·아래 끝으로 봅니다. 값이 작을수록 밴드 구간이 넓어집니다.')}
         onChange={(v) => up((g) => { g.detection.edgePct = v; }, 'det-edge')} />
       <button className="btn primary" style={{ width: '100%', marginTop: 4 }} disabled={!gel.lanes.length} onClick={onDetect}>
-        <Icon name="sparkle" size={15} />이 설정으로 밴드 검출 (Auto)
+        <Icon name="sparkle" size={15} />{tr('이 설정으로 밴드 검출 (Auto)')}
       </button>
-      <p className="det-pop-note">다시 검출하면 지금 밴드가 새로 찾은 밴드로 바뀝니다 (Ctrl+Z로 되돌리기).</p>
+      <p className="det-pop-note">{tr('다시 검출하면 지금 밴드가 새로 찾은 밴드로 바뀝니다 (Ctrl+Z로 되돌리기).')}</p>
     </div>
   );
 }
 
+// i18n-ignore-start (숨긴 타깃 기능: 다시 켤 때 번역)
 /** 4 타깃 (선택) 설명. 타깃 카드는 2026-12-04 사용자 요청으로 숨김(코드는 다시 켤 때를 위해 남김) */
 export const TARGET_HELP = (
   <>
@@ -573,3 +576,4 @@ export function TargetsSection({ gel, project }: { gel: Gel; project: Project })
     </>
   );
 }
+// i18n-ignore-end

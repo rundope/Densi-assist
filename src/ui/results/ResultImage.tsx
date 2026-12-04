@@ -4,6 +4,7 @@ import type { ProcessedGel } from '../../engine/engine';
 import { BAND_DEFAULT_COLOR, LANE_EXCLUDED, LANE_NORMAL, LANE_SELECTED } from '../colors';
 import { useElementSize } from '../common';
 import { renderToImageData, sourceFor } from '../render';
+import { tr } from '../../i18n';
 
 /**
  * 결과 탭 왼쪽: 측정한 이미지 위에 레인·밴드를 그려 보여 준다 (보기 전용).
@@ -33,7 +34,7 @@ export function ResultImage({ gel, data, visibleBandIds, selectedBandIds, active
     c.getContext('2d')!.putImageData(renderToImageData(source), 0, 0);
   }, [source]);
 
-  if (!data) return <div className="rimg-box"><div className="center-msg">이미지 처리 중…</div></div>;
+  if (!data) return <div className="rimg-box"><div className="center-msg">{tr('이미지 처리 중…')}</div></div>;
   const W = data.width, H = data.height;
   // 화면 1px이 이미지에서 몇 px인지 (글자 크기를 화면 기준으로 맞추기 위해)
   const scale = size.width && size.height ? Math.min(size.width / W, size.height / H) : 1;
@@ -66,7 +67,7 @@ export function ResultImage({ gel, data, visibleBandIds, selectedBandIds, active
                     stroke={c} strokeOpacity={shown || sel ? 0.95 : 0.3} strokeWidth={active ? 3 : sel ? 2.2 : 1.2} vectorEffect="non-scaling-stroke"
                     style={{ cursor: shown ? 'pointer' : 'default' }} pointerEvents={shown ? 'all' : 'none'}
                     onMouseDown={(e) => { e.preventDefault(); onPick(b.id); }}>
-                    <title>{`레인 ${li + 1} · 밴드 ${lane.bands.indexOf(b) + 1}`}</title>
+                    <title>{`${tr('레인 {n}', { n: li + 1 })} · ${tr('밴드 {n}', { n: lane.bands.indexOf(b) + 1 })}`}</title>
                   </polygon>
                 );
               })}

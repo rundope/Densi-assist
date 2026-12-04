@@ -10,6 +10,7 @@ import { analyzeLane, engine } from '../engine/engine';
 import { putImage } from '../engine/imageStore';
 import { newBand, newCalibration, newGel, newLane, newProject, newTarget, uid } from './project';
 import { findGel, useApp } from './store';
+import { tr } from '../i18n';
 
 const app = () => useApp.getState();
 
@@ -21,16 +22,16 @@ export function nameClipboardFiles(files: File[]): File[] {
   return files.map((f, i) => {
     if (f.name && f.name.toLowerCase() !== 'image.png') return f;
     const ext = f.type === 'image/jpeg' ? 'jpg' : f.type === 'image/bmp' ? 'bmp' : 'png';
-    return new File([f], `붙여넣은 이미지 ${stamp}${files.length > 1 ? `-${i + 1}` : ''}.${ext}`, { type: f.type });
+    return new File([f], `${tr('붙여넣은 이미지')} ${stamp}${files.length > 1 ? `-${i + 1}` : ''}.${ext}`, { type: f.type });
   });
 }
 
-const PASTE_KEY_HINT = '이미지를 복사한 뒤 이 창에서 Ctrl+V(맥은 ⌘+V)를 눌러 주세요.';
+const pasteKeyHint = () => tr('이미지를 복사한 뒤 이 창에서 Ctrl+V(맥은 ⌘+V)를 눌러 주세요.');
 
 /** 버튼으로 클립보드의 이미지를 붙여넣는다. 브라우저가 지원하지 않거나 권한이 없으면 Ctrl+V 안내를 띄운다. */
 export async function pasteFromClipboard() {
   if (!navigator.clipboard?.read || !window.isSecureContext) {
-    app().toast({ kind: 'info', text: `이 환경에서는 버튼 붙여넣기를 쓸 수 없습니다. ${PASTE_KEY_HINT}` }, 7000);
+    app().toast({ kind: 'info', text: `${tr('이 환경에서는 버튼 붙여넣기를 쓸 수 없습니다.')} ${pasteKeyHint()}` }, 7000);
     return;
   }
   try {
@@ -43,13 +44,13 @@ export async function pasteFromClipboard() {
       files.push(new File([blob], 'image.png', { type }));
     }
     if (!files.length) {
-      app().toast({ kind: 'warn', text: '클립보드에 이미지가 없습니다. 먼저 이미지를 복사하거나 화면을 캡처한 뒤 다시 눌러 주세요.' }, 7000);
+      app().toast({ kind: 'warn', text: tr('클립보드에 이미지가 없습니다. 먼저 이미지를 복사하거나 화면을 캡처한 뒤 다시 눌러 주세요.') }, 7000);
       return;
     }
     await addImageFiles(nameClipboardFiles(files));
   } catch (e) {
     console.error(e);
-    app().toast({ kind: 'warn', text: `클립보드를 읽지 못했습니다(권한이 거부되었을 수 있음). ${PASTE_KEY_HINT}` }, 8000);
+    app().toast({ kind: 'warn', text: `${tr('클립보드를 읽지 못했습니다(권한이 거부되었을 수 있음).')} ${pasteKeyHint()}` }, 8000);
   }
 }
 
@@ -65,7 +66,7 @@ function hasColor(ch: ArrayLike<number>[]): boolean {
 export async function addImageFiles(files: File[]) {
   const imgs = files.filter((f) => ACCEPT.test(f.name) || f.type.startsWith('image/'));
   if (!imgs.length) {
-    app().toast({ kind: 'warn', text: '이미지 파일(TIFF, PNG, JPG)을 선택하세요.' });
+    app().toast({ kind: 'warn', text: tr('이미지 파일(TIFF, PNG, JPG)을 선택하세요.') });
     return;
   }
   let firstId: string | null = null;
@@ -93,18 +94,18 @@ export async function addImageFiles(files: File[]) {
       gel.preprocess.polarity = suggestPolarity(gray);
       gel.display.min = lo;
       gel.display.max = hi > lo ? hi : lo + 1;
-      if (img.pageCount > 1) gel.notes = `멀티페이지 TIFF (${img.pageCount}페이지)`;
+      if (img.pageCount > 1) gel.notes = tr('멀티페이지 TIFF ({n}페이지)', { n: img.pageCount });
       app().update((d) => { d.gels.push(gel); });
       firstId ??= gel.id;
       img.warnings.forEach((w) => app().toast({ kind: 'warn', text: `${file.name}: ${w}` }, 7000));
     } catch (e) {
       console.error(e);
-      app().toast({ kind: 'error', text: `${file.name}을(를) 열 수 없습니다: ${e instanceof Error ? e.message : e}` }, 8000);
+      app().toast({ kind: 'error', text: tr('{name}을(를) 열 수 없습니다: {err}', { name: file.name, err: e instanceof Error ? e.message : String(e) }) }, 8000);
     }
   }
   if (firstId) {
     app().setUi({ activeGelId: firstId, selectedLaneId: null, selectedBandId: null, tab: 'analyze', gridView: false });
-    app().toast({ kind: 'success', text: `이미지 ${imgs.length}장을 추가했습니다. 레인 자동 검출로 시작해 보세요.` });
+    app().toast({ kind: 'success', text: tr('이미지 {n}장을 추가했습니다. 레인 자동 검출로 시작해 보세요.', { n: imgs.length }) });
   }
 }
 
@@ -117,7 +118,7 @@ export function removeGel(gelId: string) {
   });
   const next = app().project.gels[0];
   app().setUi({ activeGelId: next?.id ?? null, selectedLaneId: next?.lanes[0]?.id ?? null, selectedBandId: null });
-  app().toast({ kind: 'info', text: `"${gel.name}"을(를) 삭제했습니다.`, action: { label: '되돌리기', run: () => app().undo() } });
+  app().toast({ kind: 'info', text: tr('"{name}"을(를) 삭제했습니다.', { name: gel.name }), action: { label: tr('되돌리기'), run: () => app().undo() } });
 }
 
 export async function autoDetectLanes(gelId: string, expected?: number) {
@@ -126,7 +127,7 @@ export async function autoDetectLanes(gelId: string, expected?: number) {
   const data = await engine.whenReady(gel);
   const guesses = detectLanes(data.signal, data.width, data.height, expected);
   if (!guesses.length) {
-    app().toast({ kind: 'warn', text: '레인을 찾지 못했습니다. 극성(어두운/밝은 밴드) 설정을 확인하거나 레인 도구로 직접 그려 주세요.' }, 7000);
+    app().toast({ kind: 'warn', text: tr('레인을 찾지 못했습니다. 극성(어두운/밝은 밴드) 설정을 확인하거나 레인 도구로 직접 그려 주세요.') }, 7000);
     return;
   }
   const old = gel.lanes;
@@ -139,7 +140,7 @@ export async function autoDetectLanes(gelId: string, expected?: number) {
   });
   const g2 = app().project.gels.find((g) => g.id === gelId)!;
   app().setUi({ selectedLaneId: g2.lanes[0]?.id ?? null, selectedBandId: null });
-  app().toast({ kind: 'success', text: `레인 ${guesses.length}개를 찾았습니다. 위치가 어긋나면 드래그로 조정하세요.`, action: { label: '되돌리기', run: () => app().undo() } });
+  app().toast({ kind: 'success', text: tr('레인 {n}개를 찾았습니다. 위치가 어긋나면 드래그로 조정하세요.', { n: guesses.length }), action: { label: tr('되돌리기'), run: () => app().undo() } });
 }
 
 /** 이 이미지의 레인(과 그 안의 밴드)을 모두 지운다. 실행 취소로 되돌릴 수 있게 알림에 되돌리기 버튼을 단다 */
@@ -154,7 +155,7 @@ export function clearLanes(gelId: string) {
     for (const c of d.calibrations) c.rows = c.rows.filter((r) => r.source.kind !== 'band' || r.source.gelId !== gelId);
   });
   app().setUi({ selectedLaneId: null, selectedBandId: null });
-  app().toast({ kind: 'info', text: `레인 ${n}개${bands ? `와 밴드 ${bands}개` : ''}를 모두 지웠습니다.`, action: { label: '되돌리기', run: () => app().undo() } }, 8000);
+  app().toast({ kind: 'info', text: bands ? tr('레인 {n}개와 밴드 {b}개를 모두 지웠습니다.', { n, b: bands }) : tr('레인 {n}개를 모두 지웠습니다.', { n }), action: { label: tr('되돌리기'), run: () => app().undo() } }, 8000);
 }
 
 /** 밴드 검출. valley처럼 밴드에 의존하는 베이스라인은 검출 단계에서 rubber band로 대신한다 */
@@ -228,7 +229,7 @@ export async function analyzeAllGels() {
       app().toast({ kind: 'error', text: `${gel.name}: ${e instanceof Error ? e.message : e}` });
     }
   }
-  app().toast({ kind: 'success', text: `겔 ${project.gels.length}장 · 레인 ${lanes}개 · 새 밴드 ${bands}개를 분석했습니다. 밴드에 타깃을 지정하면 결과 표에 나타납니다.` }, 6000);
+  app().toast({ kind: 'success', text: tr('이미지 {g}장 · 레인 {l}개 · 새 밴드 {b}개를 분석했습니다.', { g: project.gels.length, l: lanes, b: bands }) }, 6000);
 }
 
 export function copyLanesToGel(fromGelId: string, toGelId: string) {
@@ -243,7 +244,7 @@ export function copyLanesToGel(fromGelId: string, toGelId: string) {
       cx: l.cx * sx, width: l.width * sx, top: l.top * sy, bottom: l.bottom * sy, sample: l.sample, excluded: l.excluded,
     }));
   });
-  app().toast({ kind: 'success', text: `"${from.name}"의 레인 ${from.lanes.length}개(샘플명 포함)를 "${to.name}"에 복사했습니다.`, action: { label: '되돌리기', run: () => app().undo() } });
+  app().toast({ kind: 'success', text: tr('"{from}"의 레인 {n}개(샘플명 포함)를 "{to}"에 복사했습니다.', { from: from.name, n: from.lanes.length, to: to.name }), action: { label: tr('되돌리기'), run: () => app().undo() } });
 }
 
 /** 겔 처리 설정(극성, 배경, 프로파일, 베이스라인, 검출)을 다른 겔에 복사 */
@@ -260,7 +261,7 @@ export function copySettingsToAll(fromGelId: string) {
       g.detection = { ...from.detection };
     }
   });
-  app().toast({ kind: 'success', text: '처리 설정을 모든 겔에 복사했습니다 (회전은 겔마다 유지).', action: { label: '되돌리기', run: () => app().undo() } });
+  app().toast({ kind: 'success', text: tr('처리 설정을 모든 이미지에 복사했습니다 (회전은 이미지마다 유지).'), action: { label: tr('되돌리기'), run: () => app().undo() } });
 }
 
 // ---------------- 데모 프로젝트 ----------------
@@ -286,7 +287,7 @@ async function addSynthGel(project: Project, name: string, lanes: SynthLane[], s
 }
 
 export async function createDemoProject() {
-  const p = newProject('데모: p-ERK 약물 처리');
+  const p = newProject(tr('데모: p-ERK 약물 처리'));
   const perk = newTarget([], 'p-ERK');
   const gapdh = { ...newTarget([perk], 'GAPDH'), isLoadingControl: true };
   p.targets = [perk, gapdh];
@@ -296,15 +297,15 @@ export async function createDemoProject() {
   const stds = [1, 2, 4, 8, 16];
   const doses: [string, number, number][] = [['Ctrl', 3, 6], ['Drug 1µM', 4.6, 6.4], ['Drug 10µM', 8.2, 5.6], ['Drug 100µM', 11.5, 6.1]];
 
-  const gA = await addSynthGel(p, '블롯1 p-ERK + 표준', [
+  const gA = await addSynthGel(p, tr('블롯1 p-ERK + 표준'), [
     ...stds.map((a) => ({ sample: `Std ${a} ng`, bands: [{ y: 0.42, amount: a }] })),
     ...doses.map(([s, a]) => ({ sample: s, bands: [{ y: 0.42, amount: a }, { y: 0.7, amount: 1.4 }] })),
   ], 11, W, H, 5);
-  const gB = await addSynthGel(p, '블롯1 GAPDH (재프로빙)', doses.map(([s, , lc]) => ({ sample: s, bands: [{ y: 0.36, amount: lc }] })), 23, W, H, 3);
-  const gC = await addSynthGel(p, '블롯2 반복 (p-ERK + GAPDH)', doses.map(([s, a, lc]) => ({ sample: s, bands: [{ y: 0.3, amount: lc * 0.95 }, { y: 0.55, amount: a * 1.08 }] })), 37, W, H, 4);
+  const gB = await addSynthGel(p, tr('블롯1 GAPDH (재프로빙)'), doses.map(([s, , lc]) => ({ sample: s, bands: [{ y: 0.36, amount: lc }] })), 23, W, H, 3);
+  const gC = await addSynthGel(p, tr('블롯2 반복 (p-ERK + GAPDH)'), doses.map(([s, a, lc]) => ({ sample: s, bands: [{ y: 0.3, amount: lc * 0.95 }, { y: 0.55, amount: a * 1.08 }] })), 37, W, H, 4);
 
   const cal = newCalibration([]);
-  cal.name = 'p-ERK 표준곡선';
+  cal.name = tr('p-ERK 표준곡선');
   cal.targetId = perk.id;
   cal.rows = [];
   p.calibrations.push(cal);
@@ -340,5 +341,5 @@ export async function createDemoProject() {
   useApp.setState({ past: [], future: [] });
   const g = app().project.gels[0];
   app().setUi({ activeGelId: g.id, selectedLaneId: g.lanes[5]?.id ?? g.lanes[0]?.id ?? null, calibrationId: app().project.calibrations[0]?.id ?? null });
-  app().toast({ kind: 'success', text: '데모 프로젝트를 만들었습니다: 겔 3장, 표준 5점, 약물 처리 4조건.' }, 6000);
+  app().toast({ kind: 'success', text: tr('데모 프로젝트를 만들었습니다: 합성 이미지 3장, 약물 처리 4조건.') }, 6000);
 }

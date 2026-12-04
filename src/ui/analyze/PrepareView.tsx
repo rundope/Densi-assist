@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { Gel } from '../../core/types';
 import { engine, type GelStatus, type ProcessedGel } from '../../engine/engine';
 import { correctedSource, originalSource, renderToImageData, type RenderSource } from '../render';
+import { tr } from '../../i18n';
 
 function Pane({ title, caption, source, notice, reserve = 0, busy = false }: { title: string; caption: string; source: RenderSource | null; notice?: ReactNode; reserve?: number; busy?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -14,7 +15,7 @@ function Pane({ title, caption, source, notice, reserve = 0, busy = false }: { t
   }, [source]);
   return (
     <section className="prep-card">
-      <header><b>{title}{busy && <span className="busy-tag">적용 중…</span>}</b><small>{caption}</small></header>
+      <header><b>{title}{busy && <span className="busy-tag">{tr('적용 중…')}</span>}</b><small>{caption}</small></header>
       <div className="prep-stage"><canvas ref={ref} className="prep-canvas" /></div>
       {notice ?? (reserve > 0 ? <div style={{ minHeight: reserve }} /> : null)}
     </section>
@@ -31,9 +32,9 @@ function useNotices(gel: Gel, data: ProcessedGel | null): string[] {
     return c;
   }, [data]);
   const out: string[] = [];
-  if (gel.lossy) out.push('JPG는 압축으로 값이 바뀌어 있습니다. 가능하면 원본 TIFF를 쓰세요.');
-  if (gel.bitDepth === 8 && !gel.lossy) out.push('8-bit 이미지입니다. 아주 흐린 밴드와 진한 밴드를 함께 재기 어렵습니다. 가능하면 16-bit 원본 TIFF를 쓰세요.');
-  if (satCount > 0) out.push(`가장 밝은 값(포화)인 픽셀이 ${satCount.toLocaleString()}개 있습니다. 해당 밴드는 값이 작게 나올 수 있습니다.`);
+  if (gel.lossy) out.push(tr('JPG는 압축으로 값이 바뀌어 있습니다. 가능하면 원본 TIFF를 쓰세요.'));
+  if (gel.bitDepth === 8 && !gel.lossy) out.push(tr('8-bit 이미지입니다. 아주 흐린 밴드와 진한 밴드를 함께 재기 어렵습니다. 가능하면 16-bit 원본 TIFF를 쓰세요.'));
+  if (satCount > 0) out.push(tr('가장 밝은 값(포화)인 픽셀이 {n}개 있습니다. 해당 밴드는 값이 작게 나올 수 있습니다.', { n: satCount.toLocaleString() }));
   return out;
 }
 
@@ -56,14 +57,14 @@ export function PrepareView({ gel, data, status }: { gel: Gel; data: ProcessedGe
   return (
     <div className="prepare">
       {status.state === 'error' && <div className="note err">{status.message}</div>}
-      {!data && status.state !== 'error' && <div className="center-msg" style={{ position: 'static', padding: 40 }}>이미지 처리 중…</div>}
+      {!data && status.state !== 'error' && <div className="center-msg" style={{ position: 'static', padding: 40 }}>{tr('이미지 처리 중…')}</div>}
       {data && (
         <>
           <div className="prep-pair">
-            <Pane title="원본" caption="올린 그대로" source={original}
+            <Pane title={tr('원본')} caption={tr('올린 그대로')} source={original}
               notice={notices.length > 0 ? <ul className="prep-notice" style={{ minHeight: noticeH }}>{notices.map((n) => <li key={n}>{n}</li>)}</ul> : undefined} />
             <div className="prep-arrow" aria-hidden>→</div>
-            <Pane title="보정 후" caption="왼쪽 설정이 반영된 모습 · 이 이미지로 측정합니다" source={corrected} reserve={notices.length > 0 ? noticeH : 0} busy={engine.isBusy(gel.id)} />
+            <Pane title={tr('보정 후')} caption={tr('왼쪽 설정이 반영된 모습 · 이 이미지로 측정합니다')} source={corrected} reserve={notices.length > 0 ? noticeH : 0} busy={engine.isBusy(gel.id)} />
           </div>
           <div className="prep-foot">{gel.fileName} · {data.width}×{data.height} · {gel.bitDepth}-bit{gel.isRGB ? ' RGB' : ''}</div>
         </>

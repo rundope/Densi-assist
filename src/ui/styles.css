@@ -23,7 +23,7 @@
   --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
   --shadow-lg: 0 12px 32px rgba(16, 24, 40, .18);
   --radius: 8px;
-  --font: "Pretendard", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font: "Pretendard", system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, monospace;
   color-scheme: light;
 }
@@ -355,7 +355,7 @@ table.tbl { border-collapse: collapse; width: 100%; font-size: 12px; }
 .step.current .step-text small { color: rgba(255, 255, 255, .85); }
 .step.done { border-color: #9bd8b8; background: #f3fbf7; }
 .step.done .step-num { background: #1fa463; color: #fff; }
-.step-guide { flex: 1; min-width: 320px; display: flex; align-items: center; gap: 10px; }
+.step-guide { flex: 1; min-width: 520px; /* 말풍선이 너무 좁아지면(영어처럼 단계 이름이 길 때) 아랫줄로 내려 넓게 쓴다 */ display: flex; align-items: center; gap: 10px; }
 .step-guide .todo { color: var(--text-2); font-size: 12.5px; }
 .step-guide .todo b { color: var(--accent); margin-right: 4px; }
 .step-guide .grow { flex: 1; }
@@ -564,3 +564,7 @@ table.sheet { border-collapse: separate; border-spacing: 0; width: auto; font-si
   :root:not([data-theme="light"]) .sheet tr td.in-sel { background: #24365a; }
   :root:not([data-theme="light"]) .sheet .hsel { background: #2a3f66 !important; }
 }
+
+/* 언어 선택 (오른쪽 위) */
+.lang-btn { gap: 5px; font-weight: 600; }
+.lang-btn svg:last-child { opacity: .6; }

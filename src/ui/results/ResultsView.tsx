@@ -11,6 +11,8 @@ import {
   applyView, BLANK, EMPTY_VIEW, isActive, listKey, norm, rangeStats, rangeToTsv, SHEET_COLS,
   type ColFilter, type SheetCol, type SheetView,
 } from './sheetModel';
+import { tr } from '../../i18n';
+import { Rich } from '../Rich';
 
 // 엑셀 라이브러리는 크므로 내보낼 때만 불러온다
 const loadExport = () => import('./export');
@@ -33,17 +35,17 @@ export function ResultsView() {
   const [views, setViews] = useState<Record<string, SheetView>>({});
 
   if (!project.gels.length) {
-    return <div className="page"><div className="page-inner"><div className="card card-body">이미지를 먼저 추가하세요.</div></div></div>;
+    return <div className="page"><div className="page-inner"><div className="card card-body">{tr('이미지를 먼저 추가하세요.')}</div></div></div>;
   }
   if (rows.length === 0 && ready === total) {
     return (
       <div className="page"><div className="page-inner">
         <div className="card card-body" style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
           <div style={{ flex: 1, minWidth: 240 }}>
-            <b>아직 측정된 밴드가 없습니다.</b>
-            <div className="hint">분석 탭에서 레인과 밴드를 정하거나, 모든 이미지를 한 번에 자동으로 분석하세요.</div>
+            <b>{tr('아직 측정된 밴드가 없습니다.')}</b>
+            <div className="hint">{tr('분석 탭에서 레인과 밴드를 정하거나, 모든 이미지를 한 번에 자동으로 분석하세요.')}</div>
           </div>
-          <button className="btn primary" onClick={() => analyzeAllGels()}><Icon name="wand" />모든 이미지 자동 분석</button>
+          <button className="btn primary" onClick={() => analyzeAllGels()}><Icon name="wand" />{tr('모든 이미지 자동 분석')}</button>
         </div>
       </div></div>
     );
@@ -55,7 +57,7 @@ export function ResultsView() {
     <GelResults key={gel.id} project={project} gel={gel} allRows={rows}
       rows={rows.filter((r) => r.gelId === gel.id)} view={view}
       setView={(v) => setViews((m) => ({ ...m, [gel.id]: v }))}
-      onTab={setTab} busy={ready < total ? `이미지 처리 중… (${ready}/${total})` : null} />
+      onTab={setTab} busy={ready < total ? tr('이미지 처리 중… ({n}/{total})', { n: ready, total }) : null} />
   );
 }
 
@@ -114,8 +116,8 @@ function GelResults({ project, gel, allRows, rows, view, setView, onTab, busy }:
     const ok = await copyText(rangeToTsv(shown, rg, sel!.header));
     wrap.current?.focus();
     const n = (Math.min(rg.r1, shown.length - 1) - rg.r0 + 1) * (rg.c1 - rg.c0 + 1);
-    if (ok) showFlash(`✓ ${n}칸을 복사했습니다 (반올림하지 않은 값) · 엑셀에 붙여넣으세요`);
-    else toast({ kind: 'error', text: '브라우저가 복사를 막았습니다. 엑셀 저장 버튼을 쓰세요.' });
+    if (ok) showFlash(tr('✓ {n}칸을 복사했습니다 (반올림하지 않은 값) · 엑셀에 붙여넣으세요', { n }));
+    else toast({ kind: 'error', text: tr('브라우저가 복사를 막았습니다. 엑셀 저장 버튼을 쓰세요.') });
   };
 
   const onKey = (e: React.KeyboardEvent) => {
@@ -182,34 +184,34 @@ function GelResults({ project, gel, allRows, rows, view, setView, onTab, busy }:
   return (
     <div className="results-page">
       <div className="results-head">
-        <h3>결과</h3>
-        <span className="hint">{gel.name} · 레인 {gel.lanes.length}개 · 밴드 {rows.length}개{shown.length !== rows.length ? ` (필터 후 ${shown.length}개)` : ''}</span>
+        <h3>{tr('결과')}</h3>
+        <span className="hint">{gel.name} · {tr('레인 {n}개', { n: gel.lanes.length })} · {tr('밴드 {n}개', { n: rows.length })}{shown.length !== rows.length ? tr(' (필터 후 {n}개)', { n: shown.length }) : ''}</span>
         <Help>
-          <p><b>결과 화면 읽는 법</b></p>
-          <p>이미지마다 시트가 하나씩 있습니다. 아래 <b>시트 탭</b>으로 이미지를 바꿉니다.</p>
-          <p>한 줄이 밴드 하나입니다. 줄(칸)을 누르면 <b>왼쪽 이미지에서 그 밴드가 파랗게</b> 표시됩니다. 왼쪽 이미지의 밴드를 눌러도 그 줄이 골라집니다.</p>
-          <p><b>면적</b>: 그래프에서 바닥선 위의 넓이 = 밴드 값입니다. <b>레인 내 비율</b>: 그 레인의 모든 밴드 면적 합을 100%로 했을 때의 비율입니다.</p>
-          <p><b>칸 선택</b>: 끌어서 여러 칸, Shift+클릭·Shift+방향키로 넓히기, 줄 번호·열 제목을 누르면 줄·열 전체, Ctrl+A 전체. <b>Ctrl+C</b>로 복사해 엑셀에 붙여넣습니다. 아래 줄에 고른 칸의 개수·합계·평균이 나옵니다.</p>
-          <p><b>정렬·필터</b>: 열 제목 옆 <b>▾</b>를 누릅니다. 필터가 걸린 열은 깔때기 표시가 파랗게 됩니다.</p>
-          <p>화면의 면적은 소수점 셋째 자리까지만 보입니다. <b>Ctrl+C·표 복사·CSV·엑셀</b>에는 반올림하지 않은 전체 값이 들어갑니다.</p>
+          <p><b>{tr('결과 화면 읽는 법')}</b></p>
+          <p><Rich text={tr('이미지마다 시트가 하나씩 있습니다. 아래 **시트 탭**으로 이미지를 바꿉니다.')} /></p>
+          <p><Rich text={tr('한 줄이 밴드 하나입니다. 줄(칸)을 누르면 **왼쪽 이미지에서 그 밴드가 파랗게** 표시됩니다. 왼쪽 이미지의 밴드를 눌러도 그 줄이 골라집니다.')} /></p>
+          <p><Rich text={tr('**면적**: 그래프에서 바닥선 위의 넓이 = 밴드 값입니다. **레인 내 비율**: 그 레인의 모든 밴드 면적 합을 100%로 했을 때의 비율입니다.')} /></p>
+          <p><Rich text={tr('**칸 선택**: 끌어서 여러 칸, Shift+클릭·Shift+방향키로 넓히기, 줄 번호·열 제목을 누르면 줄·열 전체, Ctrl+A 전체. **Ctrl+C**로 복사해 엑셀에 붙여넣습니다. 아래 줄에 고른 칸의 개수·합계·평균이 나옵니다.')} /></p>
+          <p><Rich text={tr('**정렬·필터**: 열 제목 옆 **▾**를 누릅니다. 필터가 걸린 열은 깔때기 표시가 파랗게 됩니다.')} /></p>
+          <p><Rich text={tr('화면의 면적은 소수점 셋째 자리까지만 보입니다. **Ctrl+C·표 복사·CSV·엑셀**에는 반올림하지 않은 전체 값이 들어갑니다.')} /></p>
         </Help>
         <div className="spacer" />
         {busy && <span className="hint">{busy}</span>}
-        {anyFilter && <button className="btn sm" onClick={() => setView({ ...view, filters: {} })}><Icon name="x" size={14} />필터 모두 해제</button>}
-        <button className="btn sm primary" title="모든 이미지 · 반올림하지 않은 값 · 기울기·위치·Volume·분석 설정 포함"
-          onClick={async () => (await loadExport()).exportXlsx(project, allRows, summary, 'area')}><Icon name="download" size={14} />엑셀 저장</button>
-        <button className="btn sm" title="모든 이미지 · 반올림하지 않은 값"
-          onClick={async () => (await loadExport()).exportCsv(project, allRows)}><Icon name="download" size={14} />CSV 저장</button>
-        <button className="btn sm" title="이 시트에 보이는 줄(필터·정렬 그대로)을 모든 열과 함께 반올림하지 않은 값으로 복사" onClick={async () => {
+        {anyFilter && <button className="btn sm" onClick={() => setView({ ...view, filters: {} })}><Icon name="x" size={14} />{tr('필터 모두 해제')}</button>}
+        <button className="btn sm primary" title={tr('모든 이미지 · 반올림하지 않은 값 · 기울기·위치·Volume·분석 설정 포함')}
+          onClick={async () => (await loadExport()).exportXlsx(project, allRows, summary, 'area')}><Icon name="download" size={14} />{tr('엑셀 저장')}</button>
+        <button className="btn sm" title={tr('모든 이미지 · 반올림하지 않은 값')}
+          onClick={async () => (await loadExport()).exportCsv(project, allRows)}><Icon name="download" size={14} />{tr('CSV 저장')}</button>
+        <button className="btn sm" title={tr('이 시트에 보이는 줄(필터·정렬 그대로)을 모든 열과 함께 반올림하지 않은 값으로 복사')} onClick={async () => {
           const ok = await copyText((await loadExport()).rowsToTsv(project, shown));
-          if (ok) showFlash(`✓ 이 시트의 ${shown.length}줄을 모든 열과 함께 복사했습니다 · 엑셀에 붙여넣으세요`);
-          else toast({ kind: 'error', text: '브라우저가 복사를 막았습니다. 엑셀 저장 버튼을 쓰세요.' });
-        }}><Icon name="copy" size={14} />표 복사</button>
+          if (ok) showFlash(tr('✓ 이 시트의 {n}줄을 모든 열과 함께 복사했습니다 · 엑셀에 붙여넣으세요', { n: shown.length }));
+          else toast({ kind: 'error', text: tr('브라우저가 복사를 막았습니다. 엑셀 저장 버튼을 쓰세요.') });
+        }}><Icon name="copy" size={14} />{tr('표 복사')}</button>
       </div>
       {(saturated > 0 || nonLinear) && (
         <div className="btn-row">
-          {saturated > 0 && <span className="badge warn">포화 픽셀이 있는 밴드 {saturated}개 — 값이 실제보다 작게 나올 수 있음</span>}
-          {nonLinear && <span className="badge warn">이 이미지는 감마가 측정값에 적용됨</span>}
+          {saturated > 0 && <span className="badge warn">{tr('포화 픽셀이 있는 밴드 {n}개 — 값이 실제보다 작게 나올 수 있음', { n: saturated })}</span>}
+          {nonLinear && <span className="badge warn">{tr('이 이미지는 감마가 측정값에 적용됨')}</span>}
         </div>
       )}
 
@@ -220,13 +222,13 @@ function GelResults({ project, gel, allRows, rows, view, setView, onTab, busy }:
           <div className="rimg-foot">
             {active ? (
               <>
-                <span><b>레인 {active.laneIndex + 1}</b> · {active.sample} · 밴드 {active.bandIndex + 1} · 면적 <b>{fmtArea(active.area)}</b></span>
+                <span><b>{tr('레인 {n}', { n: active.laneIndex + 1 })}</b> · {active.sample} · {tr('밴드 {n}', { n: active.bandIndex + 1 })} · {tr('면적')} <b>{fmtArea(active.area)}</b></span>
                 <div className="spacer" />
                 <button className="btn sm" onClick={() => setUi({ tab: 'analyze', gridView: false, activeGelId: active.gelId, selectedLaneId: active.laneId, selectedBandId: active.bandId })}>
-                  분석 화면에서 열기<Icon name="right" size={14} />
+                  {tr('분석 화면에서 열기')}<Icon name="right" size={14} />
                 </button>
               </>
-            ) : <span className="hint">시트의 줄이나 이미지의 밴드를 누르면 여기에 표시됩니다.</span>}
+            ) : <span className="hint">{tr('시트의 줄이나 이미지의 밴드를 누르면 여기에 표시됩니다.')}</span>}
           </div>
         </section>
 
@@ -235,20 +237,20 @@ function GelResults({ project, gel, allRows, rows, view, setView, onTab, busy }:
             <table className="sheet">
               <thead>
                 <tr>
-                  <th className="rn corner" title="모두 선택 (Ctrl+A)" onMouseDown={(e) => { e.preventDefault(); wrap.current?.focus(); if (shown.length) setSel({ ar: 0, ac: 0, fr: shown.length - 1, fc: NC - 1, header: true }); }}>#</th>
+                  <th className="rn corner" title={tr('모두 선택 (Ctrl+A)')} onMouseDown={(e) => { e.preventDefault(); wrap.current?.focus(); if (shown.length) setSel({ ar: 0, ac: 0, fr: shown.length - 1, fc: NC - 1, header: true }); }}>#</th>
                   {SHEET_COLS.map((c, ci) => {
                     const f = view.filters[c.key];
                     const on = isActive(f) || view.sort?.key === c.key;
                     const inSel = rg && ci >= rg.c0 && ci <= rg.c1;
                     return (
-                      <th key={c.key} className={`${c.num ? 'num' : ''} ${inSel ? 'hsel' : ''}`} onMouseDown={(e) => downCol(e, ci)} onMouseEnter={() => enterCell(0, ci)} title="눌러서 이 열 전체 선택">
+                      <th key={c.key} className={`${c.num ? 'num' : ''} ${inSel ? 'hsel' : ''}`} onMouseDown={(e) => downCol(e, ci)} onMouseEnter={() => enterCell(0, ci)} title={tr('눌러서 이 열 전체 선택')}>
                         <div className="th-row">
                           <div className="th-txt">
                             <div className="th-l">{c.label}{view.sort?.key === c.key && <span className="sort">{view.sort.dir === 1 ? '▲' : '▼'}</span>}</div>
                             <div className="th-s">{c.sub}</div>
                           </div>
                           <Menu align={ci >= NC - 2 ? 'right' : 'left'} button={(open, toggle) => (
-                            <button className={`filt-btn ${on ? 'on' : ''} ${open ? 'open' : ''}`} title="정렬·필터"
+                            <button className={`filt-btn ${on ? 'on' : ''} ${open ? 'open' : ''}`} title={tr('정렬·필터')}
                               onMouseDown={(e) => e.stopPropagation()} onClick={toggle}>
                               {isActive(f) ? <Icon name="filter" size={12} /> : '▾'}
                             </button>
@@ -263,7 +265,7 @@ function GelResults({ project, gel, allRows, rows, view, setView, onTab, busy }:
               </thead>
               <tbody>
                 {shown.length === 0 && (
-                  <tr><td className="rn" /><td colSpan={NC} className="empty">{rows.length ? '필터에 맞는 밴드가 없습니다. 열 제목의 필터를 풀어 보세요.' : '이 이미지에는 측정된 밴드가 없습니다.'}</td></tr>
+                  <tr><td className="rn" /><td colSpan={NC} className="empty">{rows.length ? tr('필터에 맞는 밴드가 없습니다. 열 제목의 필터를 풀어 보세요.') : tr('이 이미지에는 측정된 밴드가 없습니다.')}</td></tr>
                 )}
                 {shown.map((r, i) => {
                   const newLane = r.laneId !== prevLane;
@@ -291,11 +293,11 @@ function GelResults({ project, gel, allRows, rows, view, setView, onTab, busy }:
           <div className="sheet-status">
             {flash ? <span className="flash">{flash}</span> : stats && rg ? (
               <>
-                <span>선택 {Math.min(rg.r1, shown.length - 1) - rg.r0 + 1}줄 × {rg.c1 - rg.c0 + 1}열</span>
-                {stats.n > 0 && <><span>숫자 {stats.n}개</span><span>합계 <b>{fmtArea(stats.sum)}</b></span><span>평균 <b>{fmtArea(stats.mean)}</b></span></>}
-                <span className="hint">Ctrl+C로 복사</span>
+                <span>{tr('선택 {r}줄 × {c}열', { r: Math.min(rg.r1, shown.length - 1) - rg.r0 + 1, c: rg.c1 - rg.c0 + 1 })}</span>
+                {stats.n > 0 && <><span>{tr('숫자 {n}개', { n: stats.n })}</span><span>{tr('합계')} <b>{fmtArea(stats.sum)}</b></span><span>{tr('평균')} <b>{fmtArea(stats.mean)}</b></span></>}
+                <span className="hint">{tr('Ctrl+C로 복사')}</span>
               </>
-            ) : <span className="hint">칸을 끌어 선택하고 Ctrl+C로 복사 · 열 제목 ▾에서 정렬·필터</span>}
+            ) : <span className="hint">{tr('칸을 끌어 선택하고 Ctrl+C로 복사 · 열 제목 ▾에서 정렬·필터')}</span>}
           </div>
           <div className="sheet-tabs" role="tablist">
             {project.gels.map((g) => (
@@ -322,12 +324,12 @@ function FilterMenu({ col, rows, view, setView, close }: { col: SheetCol; rows: 
   const sorted = view.sort?.key === col.key;
   return (
     <div className="filter-pop" onMouseDown={(e) => e.stopPropagation()}>
-      <button onClick={() => sort(1)}>{col.num ? '작은 값 → 큰 값' : '가 → 하'} 정렬{sorted && view.sort!.dir === 1 ? ' ✓' : ''}</button>
-      <button onClick={() => sort(-1)}>{col.num ? '큰 값 → 작은 값' : '하 → 가'} 정렬{sorted && view.sort!.dir === -1 ? ' ✓' : ''}</button>
-      {sorted && <button onClick={() => sort(null)}>정렬 해제 (원래 순서)</button>}
+      <button onClick={() => sort(1)}>{col.num ? tr('작은 값 → 큰 값 정렬') : tr('가 → 하 정렬')}{sorted && view.sort!.dir === 1 ? ' ✓' : ''}</button>
+      <button onClick={() => sort(-1)}>{col.num ? tr('큰 값 → 작은 값 정렬') : tr('하 → 가 정렬')}{sorted && view.sort!.dir === -1 ? ' ✓' : ''}</button>
+      {sorted && <button onClick={() => sort(null)}>{tr('정렬 해제 (원래 순서)')}</button>}
       <hr />
       {col.list ? <ListFilter col={col} rows={rows} f={f} setFilter={setFilter} /> : <RangeFilter f={f} setFilter={setFilter} />}
-      {isActive(f) && <button className="clear" onClick={() => setFilter(undefined)}><Icon name="x" size={13} />이 열의 필터 지우기</button>}
+      {isActive(f) && <button className="clear" onClick={() => setFilter(undefined)}><Icon name="x" size={13} />{tr('이 열의 필터 지우기')}</button>}
     </div>
   );
 }
@@ -360,9 +362,9 @@ function ListFilter({ col, rows, f, setFilter }: { col: SheetCol; rows: BandRow[
   };
   return (
     <div className="lf">
-      <input type="text" placeholder="검색" value={q} onChange={(e) => setQ(e.target.value)} />
+      <input type="text" placeholder={tr('검색')} value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="lf-list">
-        <label className="lf-all"><input type="checkbox" checked={allOn} onChange={toggleAll} />(모두 선택)</label>
+        <label className="lf-all"><input type="checkbox" checked={allOn} onChange={toggleAll} />{tr('(모두 선택)')}</label>
         {list.map(([k, e]) => (
           <label key={k}><input type="checkbox" checked={!hidden.includes(k)} onChange={() => toggle(k)} /><span className="lf-v">{k}</span><span className="lf-n">{e.n}</span></label>
         ))}
@@ -376,13 +378,14 @@ function RangeFilter({ f, setFilter }: { f: ColFilter | undefined; setFilter: (f
   const num = (s: string) => (s.trim() === '' || !Number.isFinite(Number(s)) ? null : Number(s));
   return (
     <div className="rf">
-      <div className="rf-title">값 범위로 거르기</div>
-      <label>이상 (≥)<input type="number" defaultValue={cur.min ?? ''} placeholder="최솟값" onChange={(e) => setFilter({ ...cur, min: num(e.target.value) })} /></label>
-      <label>이하 (≤)<input type="number" defaultValue={cur.max ?? ''} placeholder="최댓값" onChange={(e) => setFilter({ ...cur, max: num(e.target.value) })} /></label>
+      <div className="rf-title">{tr('값 범위로 거르기')}</div>
+      <label>{tr('이상 (≥)')}<input type="number" defaultValue={cur.min ?? ''} placeholder={tr('최솟값')} onChange={(e) => setFilter({ ...cur, min: num(e.target.value) })} /></label>
+      <label>{tr('이하 (≤)')}<input type="number" defaultValue={cur.max ?? ''} placeholder={tr('최댓값')} onChange={(e) => setFilter({ ...cur, max: num(e.target.value) })} /></label>
     </div>
   );
 }
 
+// i18n-ignore-start (숨긴 타깃 요약: 다시 켤 때 번역)
 /**
  * 타깃별 샘플 요약(평균 ± SD, 기준 샘플 대비 상대값, 막대그래프).
  * 2026-12-04 타깃 기능을 화면에서 숨기면서 렌더링하지 않음. 다시 켤 때 ResultsView에 넣는다.
@@ -516,3 +519,4 @@ function BarChart({ data: raw, color, refLine }: { data: { sample: string; stat:
     </div>
   );
 }
+// i18n-ignore-end

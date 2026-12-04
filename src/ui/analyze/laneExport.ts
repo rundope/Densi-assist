@@ -6,6 +6,7 @@ import { useApp } from '../../state/store';
 import { BAND_DEFAULT_COLOR } from '../colors';
 import { fmt, fmtArea, fmtPct, renderToImageData, sourceFor } from '../render';
 import { zipSync } from 'fflate';
+import { tr } from '../../i18n';
 
 /**
  * 기울어진 밴드 구간은 그 기울기로 다시 뽑은 프로파일·바닥선으로 바꿔 끼운 곡선.
@@ -65,11 +66,11 @@ export function drawLaneGraph(gel: Gel, lane: Lane, index: number, data: Process
   g.fillStyle = '#1d2330';
   g.font = `700 34px ${FONT}`;
   g.textBaseline = 'alphabetic';
-  g.fillText(`레인 ${index + 1}${lane.sample ? ` · ${lane.sample}` : ''}`, L, 56);
+  g.fillText(`${tr('레인 {n}', { n: index + 1 })}${lane.sample ? ` · ${lane.sample}` : ''}`, L, 56);
   g.font = `400 20px ${FONT}`;
   g.fillStyle = '#5b6474';
   const spec = lane.baseline ?? gel.baseline;
-  g.fillText(`${gel.name} · 베이스라인: ${BASELINE_MAP[spec.method]?.label ?? spec.method}${lane.bands.length ? ` · 밴드 ${lane.bands.length}개 · 전체 면적 ${fmtArea(an.totalArea)}` : " · 밴드 없음"}`, L, 90);
+  g.fillText(`${gel.name} · ${tr('베이스라인: {name}', { name: BASELINE_MAP[spec.method]?.label ?? spec.method })}${lane.bands.length ? ` · ${tr('밴드 {n}개', { n: lane.bands.length })} · ${tr('전체 면적 {a}', { a: fmtArea(an.totalArea) })}` : ` · ${tr('밴드 없음')}`}`, L, 90);
 
   // 레인 띠: 레인을 눕혀(위 → 왼쪽) 그래프 x축과 맞춘다
   const src = sourceFor(gel, data);
@@ -103,12 +104,12 @@ export function drawLaneGraph(gel: Gel, lane: Lane, index: number, data: Process
   g.textAlign = 'center';
   g.textBaseline = 'top';
   for (const v of niceTicks(0, n - 1, 10)) g.fillText(String(Math.round(v)), sx(v), T + ih + 10);
-  g.fillText('레인 위치 (px, 위 → 아래)', L + iw / 2, T + ih + 44);
+  g.fillText(tr('레인 위치 (px, 위 → 아래)'), L + iw / 2, T + ih + 44);
   g.save();
   g.translate(28, T + ih / 2);
   g.rotate(-Math.PI / 2);
   g.textBaseline = 'middle';
-  g.fillText('진하기 (신호)', 0, 0);
+  g.fillText(tr('진하기 (신호)'), 0, 0);
   g.restore();
 
   // 밴드 면적(칠한 부분)과 경계선, 번호·비율
@@ -166,18 +167,18 @@ export function drawLaneGraph(gel: Gel, lane: Lane, index: number, data: Process
   const lx = W - R - 330, ly = 56;
   g.strokeStyle = '#1d2330'; g.lineWidth = 2;
   g.beginPath(); g.moveTo(lx, ly); g.lineTo(lx + 36, ly); g.stroke();
-  g.fillStyle = '#1d2330'; g.fillText('프로파일', lx + 44, ly);
+  g.fillStyle = '#1d2330'; g.fillText(tr('프로파일'), lx + 44, ly);
   g.strokeStyle = '#e0712c'; g.setLineDash([8, 6]);
   g.beginPath(); g.moveTo(lx + 150, ly); g.lineTo(lx + 186, ly); g.stroke();
   g.setLineDash([]);
-  g.fillText('베이스라인', lx + 194, ly);
+  g.fillText(tr('베이스라인'), lx + 194, ly);
   return c;
 }
 
-const toPng = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error('PNG 변환 실패'))), 'image/png'));
+const toPng = (c: HTMLCanvasElement) => new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error(tr('PNG 변환 실패')))), 'image/png'));
 
 export function laneFileName(gel: Gel, lane: Lane, i: number) {
-  return `${safeName(gel.name)}_레인${String(i + 1).padStart(2, '0')}${lane.sample ? `_${safeName(lane.sample)}` : ''}.png`;
+  return `${safeName(gel.name)}_${tr('레인@file')}${String(i + 1).padStart(2, '0')}${lane.sample ? `_${safeName(lane.sample)}` : ''}.png`;
 }
 
 interface DirHandle { getFileHandle(name: string, o: { create: boolean }): Promise<{ createWritable(): Promise<{ write(b: Blob): Promise<void>; close(): Promise<void> }> }>; name: string }
@@ -211,13 +212,13 @@ export async function exportLaneGraphs(gel: Gel, data: ProcessedGel) {
         await w.write(await render(f));
         await w.close();
       }
-      app.toast({ kind: 'success', text: `레인 그래프 ${files.length}장을 "${dir.name}" 폴더에 저장했습니다.` }, 6000);
+      app.toast({ kind: 'success', text: tr('레인 그래프 {n}장을 "{dir}" 폴더에 저장했습니다.', { n: files.length, dir: dir.name }) }, 6000);
       return;
     }
   }
   const entries: Record<string, Uint8Array> = {};
   for (const f of files) entries[f.name] = new Uint8Array(await (await render(f)).arrayBuffer());
   const zip = zipSync(entries, { level: 0 });
-  downloadBlob(new Blob([zip as BlobPart], { type: 'application/zip' }), `${safeName(gel.name)}_레인그래프.zip`);
-  app.toast({ kind: 'success', text: `이 브라우저는 폴더 선택을 지원하지 않아, 레인 그래프 ${files.length}장을 zip 파일 하나로 내려받았습니다.` }, 7000);
+  downloadBlob(new Blob([zip as BlobPart], { type: 'application/zip' }), `${safeName(gel.name)}_${tr('레인그래프@file')}.zip`);
+  app.toast({ kind: 'success', text: tr('이 브라우저는 폴더 선택을 지원하지 않아, 레인 그래프 {n}장을 zip 파일 하나로 내려받았습니다.', { n: files.length }) }, 7000);
 }

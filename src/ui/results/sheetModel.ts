@@ -1,5 +1,6 @@
 import type { BandRow } from '../../core/results';
 import { fmtArea, fmtPct } from '../render';
+import { tr } from '../../i18n';
 
 /**
  * 결과 시트의 열·필터·정렬·칸 선택 (화면과 무관한 순수 로직).
@@ -21,19 +22,19 @@ export interface SheetCol {
   list: boolean;
 }
 
-const note = (r: BandRow) => (r.saturatedPixels > 0 ? `포화 ${r.saturatedPixels}px` : '');
+const note = (r: BandRow) => (r.saturatedPixels > 0 ? tr('포화 {n}px', { n: r.saturatedPixels }) : '');
 
 export const SHEET_COLS: SheetCol[] = [
-  { key: 'lane', label: '레인', sub: '왼쪽부터', num: true, list: true, value: (r) => r.laneIndex + 1, text: (r) => String(r.laneIndex + 1), copy: (r) => r.laneIndex + 1 },
-  { key: 'sample', label: '샘플', sub: '레인 이름', num: false, list: true, value: (r) => r.sample, text: (r) => r.sample, copy: (r) => r.sample },
-  { key: 'band', label: '밴드', sub: '위에서부터', num: true, list: true, value: (r) => r.bandIndex + 1, text: (r) => String(r.bandIndex + 1), copy: (r) => r.bandIndex + 1 },
-  { key: 'area', label: '면적', sub: '바닥선 위 넓이', num: true, list: false, value: (r) => r.area, text: (r) => fmtArea(r.area), copy: (r) => (Number.isFinite(r.area) ? r.area : '') },
-  { key: 'pct', label: '레인 내 비율', sub: '레인 합 = 100%', num: true, list: false, value: (r) => r.pctLane, text: (r) => fmtPct(r.pctLane), copy: (r) => (Number.isFinite(r.pctLane) ? r.pctLane : '') },
-  { key: 'note', label: '비고', sub: '포화 등', num: false, list: true, value: note, text: note, copy: note },
+  { key: 'lane', label: tr('레인@col'), sub: tr('왼쪽부터'), num: true, list: true, value: (r) => r.laneIndex + 1, text: (r) => String(r.laneIndex + 1), copy: (r) => r.laneIndex + 1 },
+  { key: 'sample', label: tr('샘플'), sub: tr('레인 이름'), num: false, list: true, value: (r) => r.sample, text: (r) => r.sample, copy: (r) => r.sample },
+  { key: 'band', label: tr('밴드@col'), sub: tr('위에서부터'), num: true, list: true, value: (r) => r.bandIndex + 1, text: (r) => String(r.bandIndex + 1), copy: (r) => r.bandIndex + 1 },
+  { key: 'area', label: tr('면적'), sub: tr('바닥선 위 넓이'), num: true, list: false, value: (r) => r.area, text: (r) => fmtArea(r.area), copy: (r) => (Number.isFinite(r.area) ? r.area : '') },
+  { key: 'pct', label: tr('레인 내 비율'), sub: tr('레인 합 = 100%'), num: true, list: false, value: (r) => r.pctLane, text: (r) => fmtPct(r.pctLane), copy: (r) => (Number.isFinite(r.pctLane) ? r.pctLane : '') },
+  { key: 'note', label: tr('비고'), sub: tr('포화 등'), num: false, list: true, value: note, text: note, copy: note },
 ];
 
 /** 목록 필터에서 빈 값을 보여 줄 이름 */
-export const BLANK = '(빈 칸)';
+export const BLANK = tr('(빈 칸)');
 export const listKey = (c: SheetCol, r: BandRow) => c.text(r) || BLANK;
 
 export type ColFilter =
@@ -85,7 +86,7 @@ export const norm = (s: { ar: number; ac: number; fr: number; fc: number }): Cel
 export function rangeToTsv(rows: BandRow[], rg: CellRange, withHeader: boolean): string {
   const cols = SHEET_COLS.slice(rg.c0, rg.c1 + 1);
   const lines: string[] = [];
-  if (withHeader) lines.push(cols.map((c) => (c.key === 'pct' ? '레인 내 비율(%)' : c.label)).join('\t'));
+  if (withHeader) lines.push(cols.map((c) => (c.key === 'pct' ? tr('레인 내 비율(%)') : c.label)).join('\t'));
   for (let i = rg.r0; i <= rg.r1 && i < rows.length; i++) lines.push(cols.map((c) => String(c.copy(rows[i]))).join('\t'));
   return lines.join('\n');
 }
