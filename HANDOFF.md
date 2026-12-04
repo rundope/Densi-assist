@@ -9,7 +9,7 @@
 
 ## 0. 한 줄 요약
 
-전기영동 겔·웨스턴 블롯 사진에서 밴드 진하기를 정량하는 **브라우저 전용 웹앱**(ImageJ Gel Analyzer 대체). React 19 + TypeScript + Vite. 현재 v0.3.0(이후 기능 추가됨), 테스트 53개(`core.test.ts` 48 + `i18n.test.ts` 5, `real-gel.png` 없으면 52 통과 + 1 skip). 설치 없이 쓰는 단독 실행판 `Densi-assist.html`(HTML 파일 하나, 약 1MB)도 빌드로 만들어진다. GitHub 업로드는 끝났고(저장소 `rundope/Densi-assist`, `main`), 저장소는 2026-11-27에 **공개로 전환**했고 Pages Source를 GitHub Actions로 설정해 배포에 성공했다. 실제 주소는 **`https://rundope.github.io/Densi-assist/`**(대소문자 구분. 소문자 `densi-assist`는 404). `main` push 시 자동 배포. 비공개로 되돌리면 무료 요금제에서 Pages가 불가하므로 `Densi-assist.html` 다운로드 방식을 쓴다. 개인 PC 경로는 공개 대비로 일반 표기(`<이전 PC>` 등)로 바꿨다. 홈페이지 탑재는 **준비만 되어 있고 아직 하지 않았다**.
+전기영동 겔·웨스턴 블롯 사진에서 밴드 진하기를 정량하는 **브라우저 전용 웹앱**(ImageJ Gel Analyzer 대체). React 19 + TypeScript + Vite. 현재 v0.3.0(이후 기능 추가됨), 테스트 54개(`core.test.ts` 48 + `i18n.test.ts` 5 + `license.test.ts` 1, `real-gel.png` 없으면 53 통과 + 1 skip). 설치 없이 쓰는 단독 실행판 `Densi-assist.html`(HTML 파일 하나, 약 1MB)도 빌드로 만들어진다. GitHub 업로드는 끝났고(저장소 `rundope/Densi-assist`, `main`), 저장소는 2026-11-27에 **공개로 전환**했고 Pages Source를 GitHub Actions로 설정해 배포에 성공했다. 실제 주소는 **`https://rundope.github.io/Densi-assist/`**(대소문자 구분. 소문자 `densi-assist`는 404). `main` push 시 자동 배포. 비공개로 되돌리면 무료 요금제에서 Pages가 불가하므로 `Densi-assist.html` 다운로드 방식을 쓴다. 개인 PC 경로는 공개 대비로 일반 표기(`<이전 PC>` 등)로 바꿨다. 홈페이지 탑재는 **준비만 되어 있고 아직 하지 않았다**.
 
 ---
 
@@ -54,10 +54,13 @@
 | `index.html` | Vite 진입점. `<script type="module" src="/src/main.tsx">`. 머리에 `<!-- file-guard -->` 스크립트가 있어, **파일(file://)로 열면 같은 폴더의 `Densi-assist.html`로 이동**한다 |
 | `Densi-assist.html` | 단독 실행판(더블클릭 실행). `npm run build` 또는 `npm run build:standalone`이 생성. 저장소에 포함하기로 함 [Claude 판단] |
 | `vite.config.ts` | 두 가지 빌드: 기본(웹 배포 `dist/`, `base: './'` 상대 경로) / `--mode standalone`(워커 iife 내장 + `singleFileHtml()` 플러그인이 `closeBundle`에서 JS·CSS를 HTML에 넣어 `Densi-assist.html` 생성, 중간 결과 `node_modules/.densi-standalone`은 삭제). Vitest 설정도 여기 |
-| `package.json` | 스크립트: `dev`, `build`(타입검사→웹빌드→단독실행판), `build:standalone`, `preview`, `test`, `typecheck`, `check`. `license: UNLICENSED` [Claude 판단] |
+| `package.json` | 스크립트: `dev`, `build`(타입검사→웹빌드→단독실행판), `build:standalone`, `preview`, `test`, `typecheck`, `check`. `license: SEE LICENSE IN LICENSE` (2026-12-04, 저작권자 독점) |
+| `LICENSE` | 저작권 고지와 사용 조건(영문). Copyright (c) 2026 rundope, All rights reserved. 허용: 웹앱·`Densi-assist.html`로 분석(연구·상업 포함), 수정 안 한 `Densi-assist.html` 무료 전달, GitHub에서 보기. 허락 필요: 복제·수정·재배포·판매·다른 사이트 탑재. 결과물은 사용자 것, 무보증 |
+| `THIRD_PARTY_LICENSES.txt` | 앱에 들어간 오픈소스 패키지(`package-lock.json`의 개발용 아닌 19개: MIT·Apache-2.0 등) 라이선스 원문. **빌드가 자동으로 다시 만듦**(직접 고치지 말 것). `dist/`에 `LICENSE`와 함께 들어가고, 단독 실행판에는 `<meta charset>` 바로 뒤 HTML 주석으로 들어감 |
+| `scripts/licenses.ts` | 위 파일 생성(`thirdPartyLicensesText`). 라이선스 파일이 없는 패키지(lerc)는 README의 Licensing 절을 씀. `vite.config.ts`의 `licenseNotices` 플러그인이 호출 |
 | `package-lock.json` | 의존성 고정. `xlsx`는 SheetJS CDN tarball URL |
 | `tsconfig.json` | strict, `noUnusedLocals`. include: `src`, `tests`, `vite.config.ts` |
-| `README.md` / `README.en.md` / `README.zh-CN.md` | 소개, 실행, 폴더 구조, 문서 목록 (한국어 / 영어 / 중국어 간체). 하나를 고치면 셋 다 고칠 것 |
+| `README.md` / `README.en.md` / `README.zh-CN.md` | 소개, 실행, 폴더 구조, 문서 목록, 라이선스 요약 (한국어 / 영어 / 중국어 간체). 하나를 고치면 셋 다 고칠 것 |
 | `.gitignore` | `node_modules/`, `dist/`, `*.tsbuildinfo`, `.claude/`, `.vscode/`, `tests/fixtures/real-gel.png`(회사 실험 이미지, 보안) |
 | `.gitattributes` | LF 통일, 이미지·zip 바이너리 |
 | `.nvmrc` | `22` (CI가 이 값을 씀) |
@@ -144,6 +147,7 @@
 | 파일 | 내용 |
 |---|---|
 | `core.test.ts` | 48개(레인 간격 보정 1개, 레인 크기 맞춤 1개, 2D 배경 제거 5개 포함, +화면용 가우시안 블러 3개, 원본/보정 후 표시 일관성 6개): Whittaker 솔버, 베이스라인 면적 회수, 2D 배경, 합성 겔(극성·레인·선형성), 16-bit TIFF, 실제 겔(레인 7개), 밴드 기울기, 수동 바닥선, SHA-256, 표준곡선, 정규화 |
+| `license.test.ts` | 1개: `THIRD_PARTY_LICENSES.txt`가 지금 의존성과 맞고 모든 패키지의 라이선스 원문을 담는지 |
 | `i18n.test.ts` | 5개: 번역 누락·자리표시, 안 쓰는 사전 문구, `tr()`에 글자 그대로만, `tr()` 밖 한국어 금지, 언어 전환 |
 | `fixtures/gel16.tif` | 합성 16-bit TIFF (저장소 포함) |
 | `fixtures/real-gel.png` | **사용자가 대화에 첨부한 실제 SDS-PAGE 사진**(사다리 + 시료 6레인). gitignore. 없으면 해당 테스트 skip |
@@ -168,7 +172,7 @@ npm run check
 
 | 명령 | 결과 |
 |---|---|
-| `npm test` | Vitest 53개 (core 48 + i18n 5. real-gel.png 없으면 52 통과 + 1 skip) |
+| `npm test` | Vitest 54개 (core 48 + i18n 5 + license 1. real-gel.png 없으면 53 통과 + 1 skip). 의존성을 바꾸면 `license` 테스트가 실패하므로 `npm run build`로 `THIRD_PARTY_LICENSES.txt`를 다시 만들 것 |
 | `npm run build` | `dist/`(웹 배포용, 상대 경로) + `Densi-assist.html`(루트와 `dist/` 양쪽) |
 | `npm run build:standalone` | `Densi-assist.html`만 |
 | `npm run preview` | `dist/` 미리보기 |
@@ -323,7 +327,8 @@ gitignore 대상이라 새 컴퓨터에는 없다. 필요하면 아래 내용으
 | 레인·밴드 색(파랑/자홍/주황 + 그림자) | "흰 배경에서 잘 보이게" 요청의 구체화 | [Claude 판단] |
 | 1:1 버튼, O 단축키, Delete 삭제, 실행취소 | 편의 | [Claude 판단] |
 | 실험 이미지 `real-gel.png`는 gitignore | 회사 보안 발언에 따른 기본값 | [Claude 판단] |
-| `license: UNLICENSED` | 사내 전용 기본값 | [Claude 판단] |
+| **라이선스 = 저작권자(rundope) 독점, All rights reserved**(오픈소스 아님). 웹앱 사용·수정 안 한 단독 실행판 전달은 자유, 소스 복제·수정·재배포·다른 사이트 탑재는 허락 필요 (2026-12-04) | 사용자: 저작권은 회사가 아니라 본인(개발자)에게 있음. 오픈소스 전환은 되돌릴 수 없으므로 권리를 묶어 두고 나중에 풀 수 있게 함. 저작권자 표기는 GitHub 이름 rundope | 사용자 승인 / 조건 문구(전달 허용·결과물 소유·무보증)는 [Claude 판단] |
+| 오픈소스 라이선스 고지 자동 생성(`THIRD_PARTY_LICENSES.txt`, 배포본·단독 실행판에 포함) | 빌드가 주석을 지워 MIT·Apache-2.0 고지가 배포본에 0건이었음(고지 의무 누락) | 사용자 승인 |
 | `Densi-assist.html`을 저장소에 포함 | 받은 저장소를 바로 더블클릭 실행 가능하게 | [Claude 판단] |
 | 상대 경로 빌드(`base: './'`) | 홈페이지 어느 하위 경로에도 탑재 가능 | [Claude 판단] |
 | HTTP 대체 코드(SHA-256, 클립보드) | 사내 홈페이지가 HTTP일 가능성 | [Claude 판단] |
@@ -347,7 +352,7 @@ gitignore 대상이라 새 컴퓨터에는 없다. 필요하면 아래 내용으
 2. **결과 탭 로딩 컨트롤 정규화**: 이전 Claude가 간소화하면서 제거함. 다시 필요한지
 3. **타깃 지정 방식**: 타깃은 2026-12-04 숨김. 되살릴 때 "밴드 기준 처리"로 할지 칩 클릭 방식을 유지할지 결정 필요(6장 할 일)
 4. **표준곡선 재도입 시점**(6장 할 일과 묶임)
-5. **라이선스**(현재 UNLICENSED)와 **저장소 공개/비공개**
+5. ~~라이선스~~ → 2026-12-04 저작권자 독점(All rights reserved)으로 정함(5장). 남은 것: **오픈소스로 전환할지**(나중에 언제든 가능), 저장소 공개 유지 여부
 6. **`Densi-assist.html`을 저장소에 넣을지**(빌드 산출물이라 코드와 어긋날 수 있음 — 수정 후 `npm run build` 필요)
 7. **홈페이지 탑재 방식**: 웹서버 하위 경로 / iframe / GitHub Pages / 단독 파일 배포 중 무엇으로 할지, 서버 HTTPS 여부
 8. **회사 방화벽**: `cdn.sheetjs.com` 차단 시 `npm ci` 실패 → 허용 요청 또는 다른 엑셀 라이브러리로 교체 필요
@@ -455,6 +460,7 @@ Densito Assist (<이전 PC 경로>/Densito-assist) is a browser-based gel/wester
 | 09-26~27 | 새 PC 이관 | 새 PC(`<새 PC 작업 폴더>`)에서 환경 점검 → Node 설치 → 테스트·개발 서버·단독 실행판·하위 경로 재확인. 폴더를 `Densi-assist`로 바꾸고 이름 통일(`.densi`, `densi-project/1`, 옛 형식 호환 없음) |
 | 09-27 | 배포 준비 2 | 매뉴얼 4개 언어(ko/en/ja/zh-CN), zip 재생성(프로젝트 바깥), `.gitignore`에 `*.zip`, `git init`, 불필요 파일(`dist/`, 프로젝트 안 옛 zip) 삭제 |
 | 11-27 | 클라우드 세션 | `cdn.sheetjs.com` 허용 후 검증 → 저장소 공개 + GitHub Pages 배포(`main` push 자동) → README 주소 → **이미지 붙여넣기**(Ctrl+V·버튼) → **화면 구조 변경**(이미지 띠 위, 패널 왼쪽) → **부드럽게(노이즈 제거)** 추가 → 부드럽게·감마 "측정에도 적용"(기본 켜짐) → ? 도움말 → "화면 밝기" 제거 → 이미지 메뉴 잘림 수정 → 매뉴얼 부드럽게 전/후 그림 |
+| 12-04 | 라이선스 | "사내용(UNLICENSED)" → 저작권자 독점 `LICENSE`(저작권자 rundope, 사용자 확인), README 3개 언어 라이선스 절, 오픈소스 고지 `THIRD_PARTY_LICENSES.txt` 자동 생성(배포본·단독 실행판 포함), 라이선스 테스트 |
 | 12-04 | 다국어 | 오른쪽 위 🌐 언어 메뉴(한국어/English/简体中文), 화면 문구 약 550개 `tr()` + 영어·중국어 사전, 번역 누락 검사 테스트, 엑셀·CSV·데모·그래프 PNG 현지화, "겔"→"이미지", 낡은 안내 문구 정리, README 3개 언어, 영어·중국어 매뉴얼을 현지 화면 문구로 |
 | 12-04 | 결과 시트 2 | 이미지별 시트만(전체 제거), 왼쪽 이미지 + 밴드 강조(양방향 클릭), 열 필터·정렬(▾), 기울기 열 제거, 엑셀식 칸 선택·Ctrl+C·상태 줄 합계, 매뉴얼 4개 언어 |
 | 12-04 | 결과 시트 | 타깃 (선택) 숨김 + 할 일 기록(밴드 기준 / cal curve), 결과 탭을 엑셀 시트 모양으로(시트 탭·레인 묶음·? 읽는 법), 면적 표시 소수점 셋째 자리, 복사·CSV·엑셀 전체 자릿수, 매뉴얼 4개 언어 |
@@ -471,7 +477,7 @@ Densito Assist (<이전 PC 경로>/Densito-assist) is a browser-based gel/wester
 
 ## 12. 새 세션의 첫 체크리스트
 
-1. **설치와 검사**: `npm ci` → `npm run check`. 기대값: 타입 오류 0, 테스트 53개 중 52개 통과(`real-gel.png`가 없으면 1개 skip), 빌드 후 `Densi-assist.html` 갱신 로그. `npm ci`가 실패하면 먼저 `cdn.sheetjs.com` 접근 가능 여부 확인
+1. **설치와 검사**: `npm ci` → `npm run check`. 기대값: 타입 오류 0, 테스트 54개 중 53개 통과(`real-gel.png`가 없으면 1개 skip), 빌드 후 `Densi-assist.html` 갱신 로그. `npm ci`가 실패하면 먼저 `cdn.sheetjs.com` 접근 가능 여부 확인
 2. **개발 서버로 화면 확인**: `npm run dev` → 첫 화면에서 "데모 프로젝트로 둘러보기" → 이미지 3장, 레인·밴드 표시, ① ② ③ 도구 버튼, 결과 탭이 나오는지. (Claude 데스크톱 앱을 쓰면 3장의 `.claude/launch.json`을 다시 만든다)
 3. **단독 실행판 확인**: 탐색기에서 `index.html` 또는 `Densi-assist.html`을 더블클릭(Chrome/Edge) → 이미지 추가 → 레인 검출 (Auto) → 밴드 검출 (Auto)가 되는지
 4. **Git 상태 확인**: 새 컴퓨터에서 저장소로 받았는지(`git status`), 아니면 폴더 복사인지. 이 PC에서는 Git 커밋이 한 번도 없었음. GitHub에 올렸다면 Actions의 CI 통과 여부

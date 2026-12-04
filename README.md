@@ -111,6 +111,7 @@ src/
   ui/           화면 (analyze: 분석, results: 결과)
 tests/          테스트와 테스트용 이미지
 docs/           매뉴얼, 배포 가이드, 설계, 사전 조사
+scripts/        빌드 보조 (오픈소스 라이선스 고지 파일 생성)
 .github/        CI(검사·빌드), GitHub Pages 배포
 ```
 
@@ -125,4 +126,9 @@ docs/           매뉴얼, 배포 가이드, 설계, 사전 조사
 
 ## 라이선스
 
-사내용 (UNLICENSED). 외부 공개 전 라이선스를 정하세요.
+Copyright © 2026 rundope. All rights reserved. 오픈소스가 아닙니다. 전체 조건은 [LICENSE](LICENSE)(영문)를 보세요.
+
+- 웹 주소나 `Densi-assist.html`로 자기 이미지를 분석하는 것은 연구·업무를 포함해 자유롭게 쓸 수 있습니다.
+- 수정하지 않은 `Densi-assist.html`을 다른 사람에게 무료로 전달해도 됩니다.
+- 소스 코드나 빌드 결과를 복제·수정·재배포하거나 다른 웹사이트에 올리려면 저작권자의 허락이 필요합니다.
+- 앱에 들어간 오픈소스 라이브러리의 라이선스 원문은 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)에 있습니다. 빌드할 때 자동으로 다시 만들어집니다.

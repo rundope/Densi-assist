@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.3.0",
   "description": "Web-based densitometry for gel and western blot band quantification (runs entirely in the browser)",
-  "license": "UNLICENSED",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=20.19"

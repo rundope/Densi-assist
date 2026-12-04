@@ -111,6 +111,7 @@ src/
   ui/           界面（analyze：分析，results：结果）
 tests/          测试和测试用图像
 docs/           手册、部署指南、设计、前期调研
+scripts/        构建辅助（生成开源许可证声明文件）
 .github/        CI（检查·构建）、GitHub Pages 部署
 ```
 
@@ -125,4 +126,9 @@ docs/           手册、部署指南、设计、前期调研
 
 ## 许可证
 
-内部使用（UNLICENSED）。对外公开前请确定许可证。
+Copyright © 2026 rundope. All rights reserved. 本软件不是开源软件。完整条款请参阅 [LICENSE](LICENSE)（英文）。
+
+- 可以通过网址或 `Densi-assist.html` 分析自己的图像，包括科研和商业工作。
+- 可以将未经修改的 `Densi-assist.html` 免费转交给他人使用。
+- 复制、修改、再分发源代码或构建结果，或将其放到其他网站上，需要获得版权所有者的许可。
+- 应用中所含开源库的许可证原文见 [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt)，每次构建时自动重新生成。
