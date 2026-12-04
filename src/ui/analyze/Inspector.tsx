@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { BASELINES, BASELINE_MAP, GROUP_LABELS, VISIBLE_BASELINES, cloneSpec, makeSpec, type BaselineGroup } from '../../core/baseline/registry';
 import type { Background2DMethod, BaselineMethod, BaselineSpec, Gel, Polarity, Project } from '../../core/types';
 import { analyzeLane, type ProcessedGel } from '../../engine/engine';
-import { newBand, newTarget, syncLaneBoxes } from '../../state/project';
+import { newTarget, syncLaneBoxes } from '../../state/project';
 import { findGel, useApp } from '../../state/store';
 import { autoDetectLanes, copyLanesToGel, copySettingsToAll } from '../../state/actions';
 import { copyText, Icon, Menu, NumberSlider, Seg, Help } from '../common';
@@ -30,8 +30,12 @@ export function Inspector({ gel, data }: { gel: Gel; data: ProcessedGel | null }
           <Block id="baseline" n={2} title="베이스라인" sub="밴드 밑 바닥선(주황 점선)을 정하는 방법">
             <BaselineSection gel={gel} project={project} />
           </Block>
-          <Block id="bands" n={3} title="밴드 · 타깃" sub="기울기, 면적, 표 복사">
+          <Block id="bands" n={3} title="밴드" sub="선택한 레인의 밴드 · 기울기, 면적, 복사">
             <BandsSection gel={gel} data={data} project={project} />
+          </Block>
+          <Block id="targets" n={4} title="타깃 (선택)" sub="밴드에 단백질 이름을 붙여 결과 탭에서 샘플끼리 비교"
+            help={TARGET_HELP}>
+            <TargetsSection gel={gel} project={project} />
           </Block>
         </>
       )}
@@ -377,43 +381,15 @@ function BaselineSection({ gel, project }: { gel: Gel; project: Project }) {
   );
 }
 
-// ---------------- ⑤ 밴드 · 타깃 ----------------
+// ---------------- 3 밴드 ----------------
 
 function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | null; project: Project }) {
   const up = useGelUpdate(gel.id);
-  const update = useApp((s) => s.update);
   const ui = useApp((s) => s.ui);
   const setUi = useApp((s) => s.setUi);
   const toast = useApp((s) => s.toast);
   const lane = gel.lanes.find((l) => l.id === ui.selectedLaneId) ?? null;
   const an = lane && data ? analyzeLane(gel, lane, data, project.settings.negative) : null;
-  const selBand = lane?.bands.find((b) => b.id === ui.selectedBandId) ?? null;
-  const [renaming, setRenaming] = useState<string | null>(null);
-
-  /** 선택한 밴드와 같은 높이(레인 길이의 4% 이내)의 밴드에 모두 타깃을 지정 */
-  const assignTarget = (targetId: string | null) => {
-    if (!lane || !selBand) {
-      toast({ kind: 'info', text: '먼저 이미지나 표에서 밴드를 하나 고르세요.' });
-      return;
-    }
-    const rf = (selBand.start + selBand.end) / 2 / (lane.bottom - lane.top);
-    let count = 0;
-    up((g) => {
-      for (const l of g.lanes) {
-        const len = l.bottom - l.top;
-        let best: { d: number; id: string } | null = null;
-        for (const b of l.bands) {
-          const dd = Math.abs((b.start + b.end) / 2 / len - rf);
-          if (b.id === selBand.id) { best = { d: -1, id: b.id }; break; }
-          if (dd < 0.04 && (!best || dd < best.d)) best = { d: dd, id: b.id };
-        }
-        const b = best && l.bands.find((q) => q.id === best!.id);
-        if (b) { b.targetId = targetId; count++; }
-      }
-    });
-    const name = project.targets.find((t) => t.id === targetId)?.name ?? '없음';
-    toast({ kind: 'success', text: `같은 높이의 밴드 ${count}개를 "${name}"(으)로 지정했습니다.` });
-  };
 
   const copyTable = async (all: boolean) => {
     if (!data) return;
@@ -432,20 +408,8 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
     }
     const ok = await copyText(lines.join('\n'));
     toast(ok
-      ? { kind: 'success', text: `${all ? '이 이미지 전체' : '이 레인'} 밴드 ${lines.length - 1}개를 복사했습니다. 엑셀에 붙여넣으세요.` }
+      ? { kind: 'success', text: `${all ? '모든 레인의' : '선택된 레인의'} 밴드 ${lines.length - 1}개를 복사했습니다. 엑셀에 붙여넣으세요.` }
       : { kind: 'error', text: '브라우저가 복사를 막았습니다. 결과 탭의 엑셀 내보내기를 이용하세요.' });
-  };
-
-  const copyBandsToAll = () => {
-    if (!lane) return;
-    up((g) => {
-      for (const l of g.lanes) {
-        if (l.id === lane.id) continue;
-        const scale = (l.bottom - l.top) / (lane.bottom - lane.top);
-        l.bands = lane.bands.map((b) => newBand(Math.round(b.start * scale), Math.round(b.end * scale), { targetId: b.targetId, tilt: b.tilt }));
-      }
-    });
-    toast({ kind: 'success', text: '이 레인의 밴드 구간을 모든 레인에 복사했습니다.', action: { label: '되돌리기', run: () => useApp.getState().undo() } });
   };
 
   return (
@@ -487,40 +451,14 @@ function BandsSection({ gel, data, project }: { gel: Gel; data: ProcessedGel | n
             <div className="hint">밴드가 없습니다. 위쪽의 <b>밴드 검출 (Auto)</b>을 누르거나, 레인 안에서 위아래로 끌어 밴드를 그리세요.</div>
           )}
           <div className="btn-row" style={{ marginTop: 8 }}>
-            <button className="btn sm primary" disabled={!lane.bands.length} onClick={() => copyTable(false)} title="이 표를 엑셀에 붙여넣을 수 있게 복사"><Icon name="copy" size={14} />표 복사</button>
-            <button className="btn sm" onClick={() => copyTable(true)} title="이 겔의 모든 레인 밴드를 한 번에 복사"><Icon name="table" size={14} />겔 전체 복사</button>
-            {lane.bands.length > 0 && <button className="btn ghost sm" onClick={copyBandsToAll} title="같은 구간을 다른 모든 레인에 복사">구간 → 모든 레인</button>}
+            <button className="btn sm primary" disabled={!lane.bands.length} onClick={() => copyTable(false)} title="선택한 레인의 밴드 표를 엑셀에 붙여넣을 수 있게 복사"><Icon name="copy" size={14} />선택된 레인 복사</button>
+            <button className="btn sm" onClick={() => copyTable(true)} title="이 이미지의 모든 레인 밴드를 한 번에 복사"><Icon name="table" size={14} />레인 전체 복사</button>
           </div>
-          <div className="hint" style={{ marginTop: 6 }}>밴드 사용법<Help>밴드를 고르면 이미지에서 양 끝 동그라미로 기울기를, 테두리로 위아래 범위를 바꿀 수 있습니다. 밴드 삭제는 <kbd>Delete</kbd>.</Help></div>
         </>
       ) : (
         <div className="hint">레인을 고르면 그 레인의 밴드가 표시됩니다.</div>
       )}
 
-      <div className="subhead">타깃 (단백질 이름)</div>
-      <div className="btn-row" style={{ marginBottom: 4 }}>
-        {project.targets.map((t) => (
-          renaming === t.id ? (
-            <input key={t.id} type="text" autoFocus defaultValue={t.name} style={{ width: 110, height: 26 }}
-              onBlur={(e) => { const v = e.target.value.trim(); if (v) update((d) => { const x = d.targets.find((q) => q.id === t.id); if (x) x.name = v; }); setRenaming(null); }}
-              onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null); }} />
-          ) : (
-            <span key={t.id} className={`target-chip ${selBand?.targetId === t.id ? 'on' : ''}`}>
-              <button className="chip-main" onClick={() => assignTarget(t.id)} onDoubleClick={() => setRenaming(t.id)} title="누르면 선택한 밴드(와 같은 높이의 밴드)에 지정 · 두 번 눌러 이름 바꾸기">
-                <span className="dot" style={{ background: t.color }} />{t.name}
-              </button>
-              <button className="btn ghost sm icon" title="타깃 삭제" onClick={() => update((d) => {
-                d.targets = d.targets.filter((x) => x.id !== t.id);
-                for (const g of d.gels) for (const l of g.lanes) for (const b of l.bands) if (b.targetId === t.id) b.targetId = null;
-                if (d.settings.loadingControlId === t.id) d.settings.loadingControlId = null;
-              })}><Icon name="x" size={11} /></button>
-            </span>
-          )
-        ))}
-        <button className="btn sm" onClick={() => { const t = newTarget(project.targets); update((d) => { d.targets.push(t); }); setRenaming(t.id); }}><Icon name="plus" size={14} />타깃</button>
-        {selBand?.targetId && <button className="btn ghost sm" onClick={() => assignTarget(null)}>지정 해제</button>}
-      </div>
-      <div className="hint">타깃 지정 방법<Help>밴드를 고른 뒤 타깃을 누르면 같은 높이의 밴드에 한 번에 지정됩니다. 결과 탭에서 타깃별로 모아 봅니다.</Help></div>
 
       {project.gels.length > 1 && (
         <div style={{ marginTop: 12 }}>
@@ -554,5 +492,83 @@ export function BandDetectSettings({ gel, onDetect }: { gel: Gel; onDetect: () =
       </button>
       <p className="det-pop-note">다시 검출하면 지금 밴드가 새로 찾은 밴드로 바뀝니다 (Ctrl+Z로 되돌리기).</p>
     </div>
+  );
+}
+
+const TARGET_HELP = (
+  <>
+    <p style={{ margin: '0 0 6px' }}><b>타깃</b>은 밴드에 붙이는 단백질 이름입니다 (예: p-ERK, GAPDH). 쓰지 않아도 밴드 면적은 그대로 측정됩니다.</p>
+    <p style={{ margin: '0 0 6px' }}>타깃을 붙이면 <b>④ 결과</b>에서 같은 샘플 이름끼리 묶어 타깃별 <b>평균 ± 표준편차</b>를 보여 주고, <b>기준 샘플(예: control)을 1로 둔 상대값(ratio)</b>과 막대그래프를 그립니다.</p>
+    <p style={{ margin: 0 }}>순서: + 타깃으로 이름 만들기 → 밴드 고르기 → 타깃 누르기 → ④ 결과에서 기준 샘플 고르기.</p>
+  </>
+);
+
+/** 4 타깃 (선택): 밴드에 단백질 이름을 붙인다. 결과 탭의 샘플별 요약·상대값에 쓰인다 */
+function TargetsSection({ gel, project }: { gel: Gel; project: Project }) {
+  const up = useGelUpdate(gel.id);
+  const update = useApp((s) => s.update);
+  const ui = useApp((s) => s.ui);
+  const toast = useApp((s) => s.toast);
+  const lane = gel.lanes.find((l) => l.id === ui.selectedLaneId) ?? null;
+  const selBand = lane?.bands.find((b) => b.id === ui.selectedBandId) ?? null;
+  const [renaming, setRenaming] = useState<string | null>(null);
+
+  /** 선택한 밴드와 같은 높이(레인 길이의 4% 이내)의 밴드에 모두 타깃을 지정 */
+  const assignTarget = (targetId: string | null) => {
+    if (!lane || !selBand) {
+      toast({ kind: 'info', text: '먼저 이미지의 밴드, 아래 그래프의 봉우리, 또는 3 밴드 표에서 밴드를 하나 고르세요.' });
+      return;
+    }
+    const rf = (selBand.start + selBand.end) / 2 / (lane.bottom - lane.top);
+    let count = 0;
+    up((g) => {
+      for (const l of g.lanes) {
+        const len = l.bottom - l.top;
+        let best: { d: number; id: string } | null = null;
+        for (const b of l.bands) {
+          const dd = Math.abs((b.start + b.end) / 2 / len - rf);
+          if (b.id === selBand.id) { best = { d: -1, id: b.id }; break; }
+          if (dd < 0.04 && (!best || dd < best.d)) best = { d: dd, id: b.id };
+        }
+        const b = best && l.bands.find((q) => q.id === best!.id);
+        if (b) { b.targetId = targetId; count++; }
+      }
+    });
+    const name = project.targets.find((t) => t.id === targetId)?.name ?? '없음';
+    toast({ kind: 'success', text: `같은 높이의 밴드 ${count}개를 "${name}"(으)로 지정했습니다.` });
+  };
+
+  return (
+    <>
+      <div className="subhead" style={{ marginTop: 0 }}>타깃 (단백질 이름)<Help><b>+ 타깃</b>을 누르면 새 타깃이 생기고 바로 이름을 적을 수 있습니다 (예: p-ERK, GAPDH). 이름을 바꾸려면 타깃을 <b>두 번 클릭</b>하세요. 타깃 옆 ×는 타깃을 지웁니다(밴드의 지정도 함께 풀림).</Help></div>
+      <div className="btn-row" style={{ marginBottom: 4 }}>
+        {project.targets.map((t) => (
+          renaming === t.id ? (
+            <input key={t.id} type="text" autoFocus defaultValue={t.name} style={{ width: 110, height: 26 }}
+              onBlur={(e) => { const v = e.target.value.trim(); if (v) update((d) => { const x = d.targets.find((q) => q.id === t.id); if (x) x.name = v; }); setRenaming(null); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); if (e.key === 'Escape') setRenaming(null); }} />
+          ) : (
+            <span key={t.id} className={`target-chip ${selBand?.targetId === t.id ? 'on' : ''}`}>
+              <button className="chip-main" onClick={() => assignTarget(t.id)} onDoubleClick={() => setRenaming(t.id)} title="누르면 선택한 밴드(와 같은 높이의 밴드)에 지정 · 두 번 눌러 이름 바꾸기">
+                <span className="dot" style={{ background: t.color }} />{t.name}
+              </button>
+              <button className="btn ghost sm icon" title="타깃 삭제" onClick={() => update((d) => {
+                d.targets = d.targets.filter((x) => x.id !== t.id);
+                for (const g of d.gels) for (const l of g.lanes) for (const b of l.bands) if (b.targetId === t.id) b.targetId = null;
+                if (d.settings.loadingControlId === t.id) d.settings.loadingControlId = null;
+              })}><Icon name="x" size={11} /></button>
+            </span>
+          )
+        ))}
+        <button className="btn sm" onClick={() => { const t = newTarget(project.targets); update((d) => { d.targets.push(t); }); setRenaming(t.id); }}><Icon name="plus" size={14} />타깃</button>
+        {selBand?.targetId && <button className="btn ghost sm" onClick={() => assignTarget(null)}>지정 해제</button>}
+      </div>
+      <div className="hint">타깃 지정 방법<Help>1. 밴드를 고릅니다: 이미지의 밴드, 아래 그래프의 봉우리, 또는 3 밴드 표의 줄을 누르세요.<br />2. 위의 타깃을 누르면 그 밴드와 <b>같은 높이의 밴드(모든 레인)</b>에 한 번에 지정됩니다.<br />지정을 풀려면 밴드를 고르고 <b>지정 해제</b>를 누르세요.</Help></div>
+      <div className="hint" style={{ marginTop: 4 }}>
+        {selBand && lane
+          ? <>선택한 밴드: 레인 {gel.lanes.indexOf(lane) + 1} · 밴드 {lane.bands.indexOf(selBand) + 1}</>
+          : <>먼저 이미지·그래프·표에서 밴드를 하나 고르세요.</>}
+      </div>
+    </>
   );
 }

@@ -84,7 +84,7 @@ Fastest route: **add images → ② 레인 → 레인 검출 (Auto) → ③ 밴�
 | **H** Settings panel | | Shows only the functions for the current step, each in a **numbered, bordered card**. One card = the range you can adjust for that function. The card you are working in gets a blue border. Click **?** next to a name for an explanation |
 | ↶ ↷ | | Undo / redo (Ctrl+Z / Ctrl+Shift+Z) |
 
-The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **배경 제거** (Background removal) · 2 **베이스라인** (Baseline) · 3 **밴드 · 타깃** (Bands · Targets).
+The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **배경 제거** (Background removal) · 2 **베이스라인** (Baseline) · 3 **밴드** (Bands) · 4 **타깃 (선택)** (Targets, optional).
 
 > New to the app? Use **프로젝트 ▾ → 데모 프로젝트 만들기** (Create demo project), or **데모 프로젝트로 둘러보기** (Explore with demo project) on the start screen, to open a project with three sample images.
 
@@ -202,7 +202,7 @@ Use this only when the **whole** image has strong stains or shading. Usually lea
 
 ## 6. ③ Band — set up bands
 
-Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into three cards: **1 배경 제거** (Background removal) · **2 베이스라인** (Baseline) · **3 밴드 · 타깃** (Bands · Targets). (The step's subtitle is **측정 영역 설정** (Set measurement regions).)
+Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into four cards: **1 배경 제거** (Background removal) · **2 베이스라인** (Baseline) · **3 밴드** (Bands) · **4 타깃 (선택)** (Targets, optional). (The step's subtitle is **측정 영역 설정** (Set measurement regions).)
 
 | Button | What it does |
 |---|---|
@@ -217,7 +217,7 @@ Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar 
 | Move a band | Drag the band up or down on the image |
 | Change a band's range | Drag its top or bottom edge on the image, or drag the vertical lines on the graph left or right |
 | **Band tilt** | Select a band and **two circles** appear above its ends. Drag the left or right circle up or down to slant the band |
-| Enter tilt as a number | The **기울기** (Tilt) column in the **3 밴드 · 타깃** (Bands · Targets) card table on the left (height difference between the left and right ends, in px) |
+| Enter tilt as a number | The **기울기** (Tilt) column in the **3 밴드** (Bands) card table on the left (height difference between the left and right ends, in px) |
 | Delete a band | Select it and press **Delete** |
 
 > **Tilt is set for each band separately.** When bands run at a slant on an SDS-PAGE gel, matching the tilt makes the measurement follow that direction, so peaks do not smear and results are more accurate. The black line in the graph below changes to match the tilt.
@@ -240,13 +240,20 @@ Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar 
 - **그래프 이미지 저장 (N장)** (Save graph images): button at the top right of the graph. Saves every lane's graph as **one PNG per lane** (1600×1000, with title, lane strip, profile, baseline and band areas). In Chrome and Edge, **choose a folder** and the files are saved there; browsers without folder selection (Firefox, Safari, etc.) download a single zip file. File names look like `imagename_레인01_samplename.png`.
 - **그래프 보기** (Graph view) switch (blue-bordered buttons at the top right of the graph): **선택 레인** (Selected lane) shows one lane large, and **전체 레인 비교** (Compare all lanes) shows small graphs and bands of every lane side by side. Useful for checking that the baseline and bands are set similarly in each lane. The Spoonbill bubble also points to these two views.
 
-### 3 밴드 · 타깃 (Bands · Targets, left panel)
+### 3 밴드 (Bands, left panel card)
 
 - Band table for the selected lane: **#**, **기울기** (Tilt), **면적** (Area), **% 레인** (% of lane)
-- **표 복사** (Copy table): copies this lane's table → paste into Excel
-- **겔 전체 복사** (Copy whole gel): copies the bands of every lane in this image at once
-- **구간 → 모든 레인** (Ranges → all lanes): copies this lane's band ranges to all other lanes
-- **타깃** (Target, protein name): create a name with **+ 타깃**, select a band, then click the target — it is assigned **to all bands at the same height at once**. Double-click a target name to rename it. Targets are used in the per-sample summary on the Results tab.
+- **선택된 레인 복사** (Copy selected lane): copies the selected lane's table → paste into Excel
+- **레인 전체 복사** (Copy all lanes): copies the bands of every lane in this image at once
+
+### 4 타깃 (선택) (Targets, optional, left panel card)
+
+A **target** is a protein name you attach to bands (e.g. p-ERK, GAPDH). Band areas are measured whether or not you use it. With targets, **④ 결과** (Results) groups lanes with the same sample name and shows the **mean ± SD** per target, plus the **ratio relative to a reference sample (e.g. control = 1)** and a bar chart.
+
+1. Click **+ 타깃** (+ Target) and type a name. To rename, **double-click** the target (also explained by the **?** next to **타깃 (단백질 이름)** (Target, protein name)).
+2. Select a band: click a band on the image, **a peak in the graph below** (anywhere in that band's range), or a row in the 3 Bands table.
+3. Click a target: it is assigned to that band and **the bands at the same height in all lanes**. Use **지정 해제** (Unassign) to remove it.
+4. In ④ Results, choose the **기준 샘플** (Reference sample) to get relative values.
 
 ---
 
@@ -347,7 +354,7 @@ You can analyze several gels from one experiment together in **one project**.
 2. Click **▦** (grid view) at the top to see every image with its lanes and bands on one screen.
 3. Click **모든 겔 자동 분석** (Auto-analyze all gels) to find lanes and bands in all images at once.
 4. Check the lane positions and **sample names** in each image. Give the same sample **exactly the same name**.
-5. To use the same processing settings everywhere, use **이 겔의 처리 설정을 모든 겔에 복사** (Copy this gel's processing settings to all gels) at the bottom of the **3 밴드 · 타깃** (Bands · Targets) card.
+5. To use the same processing settings everywhere, use **이 겔의 처리 설정을 모든 겔에 복사** (Copy this gel's processing settings to all gels) at the bottom of the **3 밴드** (Bands) card.
 6. For gels loaded in the same layout, use **레인 배치를 다른 겔로 복사** (Copy lane layout to another gel) in ③ Lanes to copy lane positions and sample names.
 7. View and export the values of all images together on the Results tab.
 
