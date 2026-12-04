@@ -3,6 +3,7 @@
 > 작성: 2026-09-26, 이전 Claude Code 세션(대화 ID `3c01a325-6a5f-4ad0-8772-0577523ce83c`)에서 작성.
 > 이 문서만 읽고 작업을 이어갈 수 있게 쓴 것이다. 코드와 이전 대화에서 확인된 사실만 적었고, 불확실한 것은 "확실하지 않음"으로 표시했다.
 > **[Claude 판단]** = 사용자가 직접 요구하지 않았고 이전 Claude가 판단해 넣은 것. 표시가 없으면 사용자가 요구했거나 승인한 것.
+> **저작권자 표기는 `Spoonbills`**(2026-12-04 사용자: "내 이름으로 하지 말고 Spoonbills로 하자, 앞으로 모든 개발들도"). 이 프로젝트와 앞으로의 모든 개발에서 저작권 고지·LICENSE·README에 개인 이름이나 GitHub 이름(rundope) 대신 이것을 쓴다. 저장소 주소의 `rundope`는 계정 이름이라 그대로 둔다.
 > 사용자와의 대화는 **한국어**로 한다. UI 문구는 **한국어 원문 + 영어·중국어 번역**(2026-12-04, 오른쪽 위 🌐로 전환). 새 화면 문구는 `tr('한국어')`로 쓰고 `src/i18n/en.ts`·`zh.ts`에 번역을 넣는다(4장 "다국어" 참고).
 
 ---
@@ -55,7 +56,7 @@
 | `Densi-assist.html` | 단독 실행판(더블클릭 실행). `npm run build` 또는 `npm run build:standalone`이 생성. 저장소에 포함하기로 함 [Claude 판단] |
 | `vite.config.ts` | 두 가지 빌드: 기본(웹 배포 `dist/`, `base: './'` 상대 경로) / `--mode standalone`(워커 iife 내장 + `singleFileHtml()` 플러그인이 `closeBundle`에서 JS·CSS를 HTML에 넣어 `Densi-assist.html` 생성, 중간 결과 `node_modules/.densi-standalone`은 삭제). Vitest 설정도 여기 |
 | `package.json` | 스크립트: `dev`, `build`(타입검사→웹빌드→단독실행판), `build:standalone`, `preview`, `test`, `typecheck`, `check`. `license: SEE LICENSE IN LICENSE` (2026-12-04, 저작권자 독점) |
-| `LICENSE` | 저작권 고지와 사용 조건(영문). Copyright (c) 2026 rundope, All rights reserved. 허용: 웹앱·`Densi-assist.html`로 분석(연구·상업 포함), 수정 안 한 `Densi-assist.html` 무료 전달, GitHub에서 보기. 허락 필요: 복제·수정·재배포·판매·다른 사이트 탑재. 결과물은 사용자 것, 무보증 |
+| `LICENSE` | 저작권 고지와 사용 조건(영문). Copyright (c) 2026 Spoonbills, All rights reserved. 허용: 웹앱·`Densi-assist.html`로 분석(연구·상업 포함), 수정 안 한 `Densi-assist.html` 무료 전달, GitHub에서 보기. 허락 필요: 복제·수정·재배포·판매·다른 사이트 탑재. 결과물은 사용자 것, 무보증 |
 | `THIRD_PARTY_LICENSES.txt` | 앱에 들어간 오픈소스 패키지(`package-lock.json`의 개발용 아닌 19개: MIT·Apache-2.0 등) 라이선스 원문. **빌드가 자동으로 다시 만듦**(직접 고치지 말 것). `dist/`에 `LICENSE`와 함께 들어가고, 단독 실행판에는 `<meta charset>` 바로 뒤 HTML 주석으로 들어감 |
 | `scripts/licenses.ts` | 위 파일 생성(`thirdPartyLicensesText`). 라이선스 파일이 없는 패키지(lerc)는 README의 Licensing 절을 씀. `vite.config.ts`의 `licenseNotices` 플러그인이 호출 |
 | `package-lock.json` | 의존성 고정. `xlsx`는 SheetJS CDN tarball URL |
@@ -327,7 +328,7 @@ gitignore 대상이라 새 컴퓨터에는 없다. 필요하면 아래 내용으
 | 레인·밴드 색(파랑/자홍/주황 + 그림자) | "흰 배경에서 잘 보이게" 요청의 구체화 | [Claude 판단] |
 | 1:1 버튼, O 단축키, Delete 삭제, 실행취소 | 편의 | [Claude 판단] |
 | 실험 이미지 `real-gel.png`는 gitignore | 회사 보안 발언에 따른 기본값 | [Claude 판단] |
-| **라이선스 = 저작권자(rundope) 독점, All rights reserved**(오픈소스 아님). 웹앱 사용·수정 안 한 단독 실행판 전달은 자유, 소스 복제·수정·재배포·다른 사이트 탑재는 허락 필요 (2026-12-04) | 사용자: 저작권은 회사가 아니라 본인(개발자)에게 있음. 오픈소스 전환은 되돌릴 수 없으므로 권리를 묶어 두고 나중에 풀 수 있게 함. 저작권자 표기는 GitHub 이름 rundope | 사용자 승인 / 조건 문구(전달 허용·결과물 소유·무보증)는 [Claude 판단] |
+| **라이선스 = 저작권자(Spoonbills) 독점, All rights reserved**(오픈소스 아님). 웹앱 사용·수정 안 한 단독 실행판 전달은 자유, 소스 복제·수정·재배포·다른 사이트 탑재는 허락 필요 (2026-12-04) | 사용자: 저작권은 회사가 아니라 본인(개발자)에게 있음. 오픈소스 전환은 되돌릴 수 없으므로 권리를 묶어 두고 나중에 풀 수 있게 함. 저작권자 표기는 처음에 GitHub 이름 rundope였다가 같은 날 사용자 요청으로 **Spoonbills**로 바꿈 | 사용자 승인 / 조건 문구(전달 허용·결과물 소유·무보증)는 [Claude 판단] |
 | 오픈소스 라이선스 고지 자동 생성(`THIRD_PARTY_LICENSES.txt`, 배포본·단독 실행판에 포함) | 빌드가 주석을 지워 MIT·Apache-2.0 고지가 배포본에 0건이었음(고지 의무 누락) | 사용자 승인 |
 | `Densi-assist.html`을 저장소에 포함 | 받은 저장소를 바로 더블클릭 실행 가능하게 | [Claude 판단] |
 | 상대 경로 빌드(`base: './'`) | 홈페이지 어느 하위 경로에도 탑재 가능 | [Claude 판단] |
@@ -460,7 +461,7 @@ Densito Assist (<이전 PC 경로>/Densito-assist) is a browser-based gel/wester
 | 09-26~27 | 새 PC 이관 | 새 PC(`<새 PC 작업 폴더>`)에서 환경 점검 → Node 설치 → 테스트·개발 서버·단독 실행판·하위 경로 재확인. 폴더를 `Densi-assist`로 바꾸고 이름 통일(`.densi`, `densi-project/1`, 옛 형식 호환 없음) |
 | 09-27 | 배포 준비 2 | 매뉴얼 4개 언어(ko/en/ja/zh-CN), zip 재생성(프로젝트 바깥), `.gitignore`에 `*.zip`, `git init`, 불필요 파일(`dist/`, 프로젝트 안 옛 zip) 삭제 |
 | 11-27 | 클라우드 세션 | `cdn.sheetjs.com` 허용 후 검증 → 저장소 공개 + GitHub Pages 배포(`main` push 자동) → README 주소 → **이미지 붙여넣기**(Ctrl+V·버튼) → **화면 구조 변경**(이미지 띠 위, 패널 왼쪽) → **부드럽게(노이즈 제거)** 추가 → 부드럽게·감마 "측정에도 적용"(기본 켜짐) → ? 도움말 → "화면 밝기" 제거 → 이미지 메뉴 잘림 수정 → 매뉴얼 부드럽게 전/후 그림 |
-| 12-04 | 라이선스 | "사내용(UNLICENSED)" → 저작권자 독점 `LICENSE`(저작권자 rundope, 사용자 확인), README 3개 언어 라이선스 절, 오픈소스 고지 `THIRD_PARTY_LICENSES.txt` 자동 생성(배포본·단독 실행판 포함), 라이선스 테스트 |
+| 12-04 | 라이선스 | "사내용(UNLICENSED)" → 저작권자 독점 `LICENSE`(저작권자 Spoonbills, 사용자 확인), README 3개 언어 라이선스 절, 오픈소스 고지 `THIRD_PARTY_LICENSES.txt` 자동 생성(배포본·단독 실행판 포함), 라이선스 테스트 |
 | 12-04 | 다국어 | 오른쪽 위 🌐 언어 메뉴(한국어/English/简体中文), 화면 문구 약 550개 `tr()` + 영어·중국어 사전, 번역 누락 검사 테스트, 엑셀·CSV·데모·그래프 PNG 현지화, "겔"→"이미지", 낡은 안내 문구 정리, README 3개 언어, 영어·중국어 매뉴얼을 현지 화면 문구로 |
 | 12-04 | 결과 시트 2 | 이미지별 시트만(전체 제거), 왼쪽 이미지 + 밴드 강조(양방향 클릭), 열 필터·정렬(▾), 기울기 열 제거, 엑셀식 칸 선택·Ctrl+C·상태 줄 합계, 매뉴얼 4개 언어 |
 | 12-04 | 결과 시트 | 타깃 (선택) 숨김 + 할 일 기록(밴드 기준 / cal curve), 결과 탭을 엑셀 시트 모양으로(시트 탭·레인 묶음·? 읽는 법), 면적 표시 소수점 셋째 자리, 복사·CSV·엑셀 전체 자릿수, 매뉴얼 4개 언어 |

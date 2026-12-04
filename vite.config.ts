@@ -70,8 +70,8 @@ function licenseNotices(standalone: boolean): Plugin {
     },
     transformIndexHtml(html) {
       const notice = standalone
-        ? asHtmlComment(`Densi-assist - Copyright (c) 2026 rundope. All rights reserved.\nLicense terms: see LICENSE in the Densi-assist repository.\n\n${text}`)
-        : '<!-- Densi-assist - Copyright (c) 2026 rundope. All rights reserved. See LICENSE. Open-source licenses: THIRD_PARTY_LICENSES.txt -->';
+        ? asHtmlComment(`Densi-assist - Copyright (c) 2026 Spoonbills. All rights reserved.\nLicense terms: see LICENSE in the Densi-assist repository.\n\n${text}`)
+        : '<!-- Densi-assist - Copyright (c) 2026 Spoonbills. All rights reserved. See LICENSE. Open-source licenses: THIRD_PARTY_LICENSES.txt -->';
       // <meta charset>는 파일 앞 1024바이트 안에 있어야 하므로 그 뒤에 넣는다 (앞에 넣으면 한글이 깨질 수 있음)
       const out = html.replace(/(<meta charset[^>]*>)/i, `$1\n    ${notice}`);
       if (out === html) throw new Error('index.html에 <meta charset>이 없어 라이선스 고지를 넣지 못했습니다.');

@@ -126,7 +126,7 @@ scripts/        빌드 보조 (오픈소스 라이선스 고지 파일 생성)
 
 ## 라이선스
 
-Copyright © 2026 rundope. All rights reserved. 오픈소스가 아닙니다. 전체 조건은 [LICENSE](LICENSE)(영문)를 보세요.
+Copyright © 2026 Spoonbills. All rights reserved. 오픈소스가 아닙니다. 전체 조건은 [LICENSE](LICENSE)(영문)를 보세요.
 
 - 웹 주소나 `Densi-assist.html`로 자기 이미지를 분석하는 것은 연구·업무를 포함해 자유롭게 쓸 수 있습니다.
 - 수정하지 않은 `Densi-assist.html`을 다른 사람에게 무료로 전달해도 됩니다.

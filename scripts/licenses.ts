@@ -60,7 +60,7 @@ export function thirdPartyLicensesText(root: string): string {
     'Densi-assist - third-party software notices',
     '============================================',
     '',
-    'Densi-assist itself: Copyright (c) 2026 rundope. All rights reserved. See LICENSE.',
+    'Densi-assist itself: Copyright (c) 2026 Spoonbills. All rights reserved. See LICENSE.',
     '',
     'Densi-assist includes the open-source packages listed below. Each package is',
     'distributed under its own license, reproduced in full in this file.',
