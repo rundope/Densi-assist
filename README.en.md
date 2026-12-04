@@ -126,7 +126,7 @@ scripts/        Build helpers (generates the open-source license notices)
 
 ## License
 
-Copyright © 2026 rundope. All rights reserved. This is not open-source software. See [LICENSE](LICENSE) for the full terms.
+Copyright © 2026 Spoonbills. All rights reserved. This is not open-source software. See [LICENSE](LICENSE) for the full terms.
 
 - You may use the web address or `Densi-assist.html` to analyse your own images, including in research and commercial work.
 - You may give an unmodified copy of `Densi-assist.html` to other people free of charge.

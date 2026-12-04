@@ -126,7 +126,7 @@ scripts/        构建辅助（生成开源许可证声明文件）
 
 ## 许可证
 
-Copyright © 2026 rundope. All rights reserved. 本软件不是开源软件。完整条款请参阅 [LICENSE](LICENSE)（英文）。
+Copyright © 2026 Spoonbills. All rights reserved. 本软件不是开源软件。完整条款请参阅 [LICENSE](LICENSE)（英文）。
 
 - 可以通过网址或 `Densi-assist.html` 分析自己的图像，包括科研和商业工作。
 - 可以将未经修改的 `Densi-assist.html` 免费转交给他人使用。
