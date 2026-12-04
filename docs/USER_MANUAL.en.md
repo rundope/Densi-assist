@@ -77,14 +77,14 @@ Fastest route: **add images → ② 레인 → 레인 검출 (Auto) → ③ 밴�
 | **A** Tabs | **분석** / **결과** | **Analyze** (measuring) and **Results** (tables, charts, export) |
 | **B** Project menu | **프로젝트 ▾** | Add images, new project, save/open, demo |
 | **C** Image list | **이미지 N** | Images you added. Click one to open it. Double-click a name to rename it |
-| **D** Step bar | **1 이미지 준비 › 2 레인 › 3 밴드 › 4 결과** | Prepare image › Lane › Band › Results. Click a large step or the blue **다음** (Next) button to move on. The current step is blue, finished steps get a green check, and a **지금 할 일** (To do now) line tells you what to do. Panel H opens that step's items |
+| **D** Step bar | **1 이미지 준비 › 2 레인 › 3 밴드 › 4 결과** | Prepare image › Lane › Band › Results. Click a large step or the blue **다음** (Next) button to move on. The current step is blue, finished steps get a green check, and a **지금 할 일** (To do now) line tells you what to do. Panel H opens that step's items. When you click a card in the left panel, the Spoonbill bubble switches to **what to do in that function** (e.g. "지금: 베이스라인" (Now: Baseline)) and adds "다 됐거나 이 기능을 쓰지 않으면 → 다음" (If you are done or don't use this function → Next). |
 | — Image view | | Lanes (magenta, blue when selected) and bands (orange) are drawn on the image |
 | **E** Zoom buttons | | Bottom right of the image: zoom out, zoom in, fit to screen, 1:1 actual size. The mouse wheel also zooms. To move a zoomed-in image, **hold the right mouse button and drag** (a yellow tip appears the first time you zoom in) |
 | **G** Profile graph | | Intensity along the selected lane from top to bottom. One peak = one band |
-| **H** Settings panel | | Click a heading to open or close it. All are closed at first |
+| **H** Settings panel | | Shows only the functions for the current step, each in a **numbered, bordered card**. One card = the range you can adjust for that function. The card you are working in gets a blue border. Click **?** next to a name for an explanation |
 | ↶ ↷ | | Undo / redo (Ctrl+Z / Ctrl+Shift+Z) |
 
-The settings panel (H) is grouped as: **1. 이미지 준비** (Prepare image) → **① 이미지** (Image) / **2. 레인** (Lane) → **② 배경 제거** (Background removal), **③ 레인** (Lanes) / **3. 밴드** (Band) → **④ 베이스라인** (Baseline), **⑤ 밴드 · 타깃** (Bands · Targets).
+The settings panel (H) cards per step: **① 이미지 준비** (Prepare image): 1 **밴드 색** (Band color) · 2 **이미지 보정** (Image correction) · 3 **배경 제거** (Background removal) / **② 레인** (Lane): one **레인** card / **③ 밴드** (Band): 1 **베이스라인** (Baseline) · 2 **배경 제거** (Background removal) · 3 **밴드 · 타깃** (Bands · Targets).
 
 > New to the app? Use **프로젝트 ▾ → 데모 프로젝트 만들기** (Create demo project), or **데모 프로젝트로 둘러보기** (Explore with demo project) on the start screen, to open a project with three sample images.
 
@@ -188,6 +188,8 @@ You can do this right away without switching tools.
 
 Use this only when the **whole** image has strong stains or shading. Usually leave it on **사용 안 함** (Off) and rely on the baseline.
 
+> The same background removal card also appears on the left in the **③ 밴드** (Band) step (same setting). If you change it there while looking at the graph, the areas are recalculated right away.
+
 - Choose a method
   - **롤링볼 / 파라볼로이드** (Rolling ball / Paraboloid): sets the whole background to 0 (ImageJ style). The picture turns white, but the lane baseline is still applied separately for measurement.
   - **상수 빼기** (Subtract constant): subtracts one background value from the whole image. **기준 위치** (Reference position, %) is how much of the low-signal end is treated as background.
@@ -200,7 +202,7 @@ Use this only when the **whole** image has strong stains or shading. Usually lea
 
 ## 6. ③ Band — set up bands
 
-Click **③ 밴드** (Band) at the top. Two buttons appear next to it.
+Click **③ 밴드** (Band) at the top. Two large buttons appear in the toolbar above the image. The left panel is split into three cards: **1 베이스라인** (Baseline) · **2 배경 제거** (Background removal) · **3 밴드 · 타깃** (Bands · Targets).
 
 | Button | What it does |
 |---|---|
@@ -214,7 +216,7 @@ Click **③ 밴드** (Band) at the top. Two buttons appear next to it.
 | Move a band | Drag the band up or down on the image |
 | Change a band's range | Drag its top or bottom edge on the image, or drag the vertical lines on the graph left or right |
 | **Band tilt** | Select a band and **two circles** appear above its ends. Drag the left or right circle up or down to slant the band |
-| Enter tilt as a number | The **기울기** (Tilt) column in the ⑤ Bands · Targets table on the left (height difference between the left and right ends, in px) |
+| Enter tilt as a number | The **기울기** (Tilt) column in the **3 밴드 · 타깃** (Bands · Targets) card table on the left (height difference between the left and right ends, in px) |
 | Delete a band | Select it and press **Delete** |
 
 > **Tilt is set for each band separately.** When bands run at a slant on an SDS-PAGE gel, matching the tilt makes the measurement follow that direction, so peaks do not smear and results are more accurate. The black line in the graph below changes to match the tilt.
@@ -237,7 +239,7 @@ Click **③ 밴드** (Band) at the top. Two buttons appear next to it.
 - **그래프 이미지 저장 (N장)** (Save graph images): button at the top right of the graph. Saves every lane's graph as **one PNG per lane** (1600×1000, with title, lane strip, profile, baseline and band areas). In Chrome and Edge, **choose a folder** and the files are saved there; browsers without folder selection (Firefox, Safari, etc.) download a single zip file. File names look like `imagename_레인01_samplename.png`.
 - **그래프 보기** (Graph view) switch (blue-bordered buttons at the top right of the graph): **선택 레인** (Selected lane) shows one lane large, and **전체 레인 비교** (Compare all lanes) shows small graphs and bands of every lane side by side. Useful for checking that the baseline and bands are set similarly in each lane. The Spoonbill bubble also points to these two views.
 
-### ⑤ 밴드 · 타깃 (Bands · Targets, left panel)
+### 3 밴드 · 타깃 (Bands · Targets, left panel)
 
 - Band table for the selected lane: **#**, **기울기** (Tilt), **면적** (Area), **% 레인** (% of lane)
 - **표 복사** (Copy table): copies this lane's table → paste into Excel
@@ -253,10 +255,10 @@ Click **③ 밴드** (Band) at the top. Two buttons appear next to it.
 The **baseline** is the **floor line** under the bands in the graph. The area above it is the band value (area).
 
 > **Background removal vs. baseline**
-> - ② Background removal: removes stains and shading from the **whole image** (optional).
-> - ④ Baseline: sets the floor line in the graph **for each lane** (always used).
+> - Background removal: removes stains and shading from the **whole image** (optional).
+> - Baseline: sets the floor line in the graph **for each lane** (always used).
 
-Open **④ 베이스라인** (Baseline) on the left and choose a method (**방법**).
+Choose a method (**방법**) in the **1 베이스라인** (Baseline) card on the left in the ③ Band step. The method applies to **all lanes in this image**.
 
 | Method on screen | Description | When |
 |---|---|---|
@@ -268,7 +270,7 @@ Open **④ 베이스라인** (Baseline) on the left and choose a method (**방�
 | **수동 (밴드 시작·끝점)** (Manual: band start/end points) | Joins each band's start and end points with a straight line | You want to set the baseline yourself |
 | **없음** (None) | Baseline is 0 | Background has already been removed well enough |
 
-When you choose a method, a **이럴 때** (When to use) and **주의** (Caution) note is shown with it.
+Click **?** next to **방법** (Method) to see the selected method's description, **이럴 때** (When to use) and **주의** (Caution). The text changes with the method.
 
 ### Rolling ball "ball size"
 
@@ -286,16 +288,20 @@ Set it **larger than the widest band**. It is set as a percentage of the lane le
 
 > A manual baseline joins two points with a **straight line**. Switching from Rolling ball (a curve) may change the area slightly.
 
-### Where to apply
+### Scope
 
-- **이 겔 전체** (This entire gel): the same method for all lanes in this image
-- **선택한 레인만** (Selected lane only): a different method for one lane
-- **모든 겔에 같은 설정** (Same settings for all gels): applies to every image in the project (to keep results consistent)
+- The baseline always uses the same method for **all lanes in this image** (per-lane settings were removed).
+- With several images, the **모든 이미지에 같은 베이스라인** (Same baseline for all images) button applies the same setting to every image in the project (to keep results consistent).
+- If you open an older project with per-lane settings, a note with a **지금 합치기** (Merge now) button appears.
 
 ### Where the baseline is above the graph
 
-- **0으로 계산** (Count as 0, recommended): negative parts count as 0
-- **빼서 계산** (Subtract): negative parts are added as they are
+Where the baseline (orange dashed line) rises above the profile (black line), "signal − baseline" is negative. This is usually noise, or the baseline set too high in a valley between bands. The **?** next to the name explains the same.
+
+- **0으로 계산** (Count as 0, recommended): that part counts as 0 and is not added to the area
+- **빼서 계산** (Subtract): negative values are added as they are, so the area shrinks by that amount. With noise spread evenly up and down this can be more accurate on average
+
+If such parts look wide, first try changing the baseline method or radius rather than this setting.
 
 ---
 
@@ -341,7 +347,7 @@ You can analyze several gels from one experiment together in **one project**.
 2. Click **▦** (grid view) at the top to see every image with its lanes and bands on one screen.
 3. Click **모든 겔 자동 분석** (Auto-analyze all gels) to find lanes and bands in all images at once.
 4. Check the lane positions and **sample names** in each image. Give the same sample **exactly the same name**.
-5. To use the same processing settings everywhere, use **이 겔의 처리 설정을 모든 겔에 복사** (Copy this gel's processing settings to all gels) at the bottom of ⑤ Bands · Targets.
+5. To use the same processing settings everywhere, use **이 겔의 처리 설정을 모든 겔에 복사** (Copy this gel's processing settings to all gels) at the bottom of the **3 밴드 · 타깃** (Bands · Targets) card.
 6. For gels loaded in the same layout, use **레인 배치를 다른 겔로 복사** (Copy lane layout to another gel) in ③ Lanes to copy lane positions and sample names.
 7. View and export the values of all images together on the Results tab.
 
@@ -390,7 +396,7 @@ In the **프로젝트 ▾** (Project) menu:
 1. **Use the original 16-bit TIFF.** JPGs and screenshots have altered values.
 2. **Avoid saturation.** A saturated band has its top clipped and is measured lower than it really is. If you see the **포화** (Saturated) mark, retake the image with a shorter exposure.
 3. **Keep all lanes the same width.** Turn on **모든 레인 크기를 같게**.
-4. **Use one baseline method.** For images you compare, use the same method with **모든 겔에 같은 설정**.
+4. **Use one baseline method.** For images you compare, use the same method with **모든 이미지에 같은 베이스라인** (Same baseline for all images).
 5. **Make the ball big enough.** If the Rolling ball size is smaller than the bands, the bands get cut. Use **전체 레인 비교** to check that the baseline runs under the bands.
 6. **Match the tilt of slanted bands.** The correct tilt is the one that makes the peak sharpest.
 7. **Name samples accurately.** Only lanes with the same name are grouped in the results.
@@ -413,7 +419,7 @@ A. That is expected. Gamma and brightness only affect the display. See [section 
 A. First check that the **band color** setting in ① Image is correct. If it is still off, drag the lanes into place or draw them yourself. For gels with almost no gap between lanes, draw one lane by dragging, then **click once** at each neighboring position to add lanes of the same size quickly.
 
 **Q. Too many (or too few) bands are detected.**
-A. In ⑤ Bands · Targets, raise the **자동 검출 민감도 → 작은 밴드도 찾기** (Auto-detection sensitivity → Also find small bands) value to find fewer, or lower it to find more. Select any unwanted band and press **Delete**.
+A. In the **3 밴드 · 타깃** (Bands · Targets) card, raise the **자동 검출 민감도 → 작은 밴드도 찾기** (Auto-detection sensitivity → Also find small bands) value to find fewer, or lower it to find more. Select any unwanted band and press **Delete**.
 
 **Q. What is the unit of the area value?**
 A. It is a relative unit that depends on the image and exposure. Interpret it as a comparison within the same image, or as a value relative to a reference sample.

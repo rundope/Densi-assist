@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 const PATHS: Record<string, string> = {
   plus: 'M12 5v14M5 12h14',
@@ -214,6 +214,17 @@ export function pickFiles(accept: string, multiple: boolean): Promise<File[]> {
 export function Help({ children }: { children: ReactNode }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const place = () => {
+    const r = btn.current!.getBoundingClientRect();
+    return { x: Math.max(8, Math.min(r.left - 8, window.innerWidth - 276)), y: r.bottom + 6 };
+  };
+  const open = pos != null;
+  // 같은 클릭으로 화면 배치가 바뀔 수 있으므로(위쪽 안내 말풍선 등), 그려진 뒤 버튼 위치를 다시 재서 붙인다
+  useLayoutEffect(() => {
+    if (!open) return;
+    const p = place();
+    setPos((q) => (q && q.x === p.x && q.y === p.y ? q : p));
+  }, [open]);
   useEffect(() => {
     if (!pos) return;
     const close = (e: Event) => {
@@ -239,8 +250,7 @@ export function Help({ children }: { children: ReactNode }) {
         onClick={(e) => {
           e.stopPropagation();
           if (pos) { setPos(null); return; }
-          const r = e.currentTarget.getBoundingClientRect();
-          setPos({ x: Math.max(8, Math.min(r.left - 8, window.innerWidth - 276)), y: r.bottom + 6 });
+          setPos(place());
         }}>?</button>
       {pos && <div className="help-pop" role="note" style={{ left: pos.x, top: pos.y }}>{children}</div>}
     </>

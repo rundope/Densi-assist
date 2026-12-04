@@ -30,6 +30,8 @@ export interface UiState {
   calibrationId: string | null;
   profileHeight: number;
   showAllLanes: boolean;
+  /** 왼쪽 패널에서 지금 만지고 있는 기능 묶음(Block id). Spoonbill 안내가 이에 맞춰 바뀐다 */
+  activeBlock: string | null;
   /** 레인 폭·높이를 모든 레인에 함께 적용 */
   syncLaneSize: boolean;
 }
@@ -80,6 +82,7 @@ export const useApp = create<AppState>((set, get) => ({
     calibrationId: null,
     profileHeight: 300,
     showAllLanes: false,
+    activeBlock: null,
     syncLaneSize: true,
   },
   toasts: [],
@@ -131,7 +134,7 @@ export const useApp = create<AppState>((set, get) => ({
   },
 
   setUi: (patch) => set((s) => ({ ui: { ...s.ui, ...(typeof patch === 'function' ? patch(s.ui) : patch) } })),
-  setTool: (tool) => set((s) => ({ ui: { ...s.ui, tool, gridView: false, openSections: SECTIONS_FOR_TOOL[tool] } })),
+  setTool: (tool) => set((s) => ({ ui: { ...s.ui, tool, gridView: false, activeBlock: null, openSections: SECTIONS_FOR_TOOL[tool] } })),
 
   toast: (t, ms = 4200) => {
     const id = ++toastSeq;

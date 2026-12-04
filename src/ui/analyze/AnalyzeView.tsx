@@ -29,26 +29,26 @@ export function AnalyzeView() {
           {!ui.gridView && gel && (
             <>
               {ui.tool === 'lane' && (
-                <div className="subtools">
-                  <button className="btn sm active" title="빈 곳을 드래그해 레인을 그립니다. 그린 레인은 바로 끌어서 옮기거나 가장자리로 크기를 바꿀 수 있습니다">
-                    <Icon name="lane" size={14} />레인 그리기
+                <div className="tool-bar" role="group" aria-label="레인 도구">
+                  <span className="tool-mode" title="빈 곳을 드래그하면 레인을 그리고, 클릭하면 같은 크기로 추가합니다. 그린 레인은 바로 끌어서 옮기거나 테두리로 크기를 바꿀 수 있습니다">
+                    <Icon name="lane" size={16} /><b>레인 그리기</b><small>이미지 위를 끌거나 클릭</small>
+                  </span>
+                  <button className="btn tool-btn primary" onClick={() => { useApp.getState().setUi({ activeBlock: null }); autoDetectLanes(gel.id); }} title="레인을 자동으로 찾습니다">
+                    <Icon name="wand" size={16} />레인 검출 (Auto)
                   </button>
-                  <button className="btn sm" onClick={() => autoDetectLanes(gel.id)} title="레인을 자동으로 찾습니다">
-                    <Icon name="wand" size={14} />레인 검출 (Auto)
-                  </button>
-                  <button className="btn sm danger" disabled={!gel.lanes.length} onClick={() => clearLanes(gel.id)}
+                  <button className="btn tool-btn danger" disabled={!gel.lanes.length} onClick={() => clearLanes(gel.id)}
                     title="이 이미지의 레인과 그 안의 밴드를 모두 지웁니다 (알림의 되돌리기 또는 Ctrl+Z로 복구)">
-                    <Icon name="trash" size={14} />레인 모두 삭제
+                    <Icon name="trash" size={15} />레인 모두 삭제
                   </button>
                 </div>
               )}
               {ui.tool === 'band' && (
-                <div className="subtools">
-                  <button className="btn sm active" title="레인 안에서 위아래로 드래그해 밴드를 그립니다. 그린 밴드는 바로 끌어서 옮길 수 있습니다">
-                    <Icon name="band" size={14} />밴드 그리기
-                  </button>
-                  <button className="btn sm" disabled={!gel.lanes.length} onClick={() => detectBandsAction(gel.id, 'all')} title="모든 레인에서 밴드를 자동으로 찾습니다">
-                    <Icon name="sparkle" size={14} />밴드 검출 (Auto)
+                <div className="tool-bar" role="group" aria-label="밴드 도구">
+                  <span className="tool-mode" title="레인 안에서 위아래로 드래그하거나 아래 그래프에서 좌우로 드래그해 밴드를 그립니다. 그린 밴드는 바로 끌어서 옮길 수 있습니다">
+                    <Icon name="band" size={16} /><b>밴드 그리기</b><small>레인 안을 위아래로 끌기</small>
+                  </span>
+                  <button className="btn tool-btn primary" disabled={!gel.lanes.length} onClick={() => { useApp.getState().setUi({ activeBlock: null }); detectBandsAction(gel.id, 'all'); }} title="모든 레인에서 밴드를 자동으로 찾습니다">
+                    <Icon name="sparkle" size={16} />밴드 검출 (Auto)
                   </button>
                 </div>
               )}
