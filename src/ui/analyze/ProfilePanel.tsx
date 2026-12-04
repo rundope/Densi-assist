@@ -217,15 +217,18 @@ function ProfileChart({ gel, lane, an }: { gel: Gel; lane: Lane; an: LaneAnalysi
     }
     if (e.button !== 0) return;
     if (ui.tool === 'band') {
+      // 끌면 새 밴드를 그리고, 그냥 클릭하면 그 위치의 밴드를 고른다(onUp) — 타깃 지정 등에 쓰임
       const i = Math.round(ix(p.x));
       setDrag({ kind: 'new-band', a: i, b: i });
       return;
     }
-    if (kind === 'band') {
-      setUi({ selectedBandId: t.getAttribute('data-band') });
-      return;
-    }
-    setUi({ selectedBandId: null });
+    selectAt(Math.round(ix(p.x)));
+  };
+
+  /** 그래프에서 x 위치(프로파일 인덱스)에 걸친 밴드를 고른다. 밴드 밖이면 선택 해제 */
+  const selectAt = (i: number) => {
+    const hit = lane.bands.find((b) => i >= b.start && i <= b.end);
+    setUi({ selectedBandId: hit ? hit.id : null });
   };
 
   const onMove = (e: React.PointerEvent) => {
@@ -267,6 +270,8 @@ function ProfileChart({ gel, lane, an }: { gel: Gel; lane: Lane; an: LaneAnalysi
           l.bands.sort((p, q) => p.start - q.start);
         });
         setUi({ selectedBandId: band.id });
+      } else {
+        selectAt(drag.a);
       }
     }
     setDrag(null);

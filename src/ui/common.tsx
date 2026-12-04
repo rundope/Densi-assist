@@ -214,9 +214,19 @@ export function pickFiles(accept: string, multiple: boolean): Promise<File[]> {
 export function Help({ children }: { children: ReactNode }) {
   const [pos, setPos] = useState<{ x: number; y: number } | null>(null);
   const btn = useRef<HTMLButtonElement>(null);
+  const pop = useRef<HTMLDivElement>(null);
+  /**
+   * 설명 창 위치: 기본은 버튼 아래. 아래 공간이 모자라면(화면 아래쪽의 ?) 버튼 위로 올리고,
+   * 위아래 모두 모자라면 화면 안에 들어오게 붙인다(창 높이는 CSS에서 화면 높이로 제한, 넘치면 창 안에서 스크롤).
+   */
   const place = () => {
     const r = btn.current!.getBoundingClientRect();
-    return { x: Math.max(8, Math.min(r.left - 8, window.innerWidth - 276)), y: r.bottom + 6 };
+    const x = Math.max(8, Math.min(r.left - 8, window.innerWidth - 276));
+    const h = pop.current?.offsetHeight ?? 0;
+    const vh = window.innerHeight;
+    let y = r.bottom + 6;
+    if (h && y + h > vh - 8) y = r.top - 6 - h >= 8 ? r.top - 6 - h : Math.max(8, vh - 8 - h);
+    return { x, y };
   };
   const open = pos != null;
   // 같은 클릭으로 화면 배치가 바뀔 수 있으므로(위쪽 안내 말풍선 등), 그려진 뒤 버튼 위치를 다시 재서 붙인다
@@ -229,7 +239,8 @@ export function Help({ children }: { children: ReactNode }) {
     if (!pos) return;
     const close = (e: Event) => {
       if (e instanceof MouseEvent && btn.current?.contains(e.target as Node)) return;
-      if (e instanceof MouseEvent && (e.target as HTMLElement).closest?.('.help-pop')) return;
+      // 설명 창 안을 누르거나 창 안에서 스크롤할 때는 닫지 않는다
+      if ((e.target as HTMLElement | null)?.closest?.('.help-pop')) return;
       setPos(null);
     };
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') setPos(null); };
@@ -252,7 +263,7 @@ export function Help({ children }: { children: ReactNode }) {
           if (pos) { setPos(null); return; }
           setPos(place());
         }}>?</button>
-      {pos && <div className="help-pop" role="note" style={{ left: pos.x, top: pos.y }}>{children}</div>}
+      {pos && <div ref={pop} className="help-pop" role="note" style={{ left: pos.x, top: pos.y }}>{children}</div>}
     </>
   );
 }
